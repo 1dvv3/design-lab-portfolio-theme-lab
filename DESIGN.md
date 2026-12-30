@@ -9,7 +9,7 @@ colors:
   hairline: "rgba(22,25,27,.18)"
   rule: "rgba(22,25,27,.55)"
 typography:
-  display: {family: "Archivo variable, wdth 108", weight: "560-600", size: "masthead calc((100vw - 2g) * .164) cropped to .78em; entries 38-64px", tracking: "-0.025em to -0.03em", case: "sentence case; masthead uppercase"}
+  display: {family: "Archivo variable, wdth 108", weight: "560-640", size: "masthead clamp(80px, 13vw, 192px), never cropped; entries 38-64px", tracking: "-0.025em to -0.035em", case: "sentence case throughout, masthead included"}
   body: {family: "Archivo", size: "17px", lineHeight: 1.55}
   data: {family: "IBM Plex Mono", size: "13-15px", use: "entry numbers, years, times, fact values — data only, never decorative labels"}
 rounded: "0 everywhere"
@@ -35,8 +35,16 @@ quarantined inside the five miniatures. No surface tints, panels, or
 shadows — hierarchy is rules and space.
 
 ## Typography
-Binary scale: masthead huge and cropped, entry titles 38–64px,
-everything else 15–17px. Tabular numerals wherever numbers align.
+Binary scale: masthead huge, entry titles 38–64px,
+everything else 15–17px. The name is a logotype, signed into the
+register: "Mara" upright and expanded (wdth 118, weight 640), "Voss"
+italic and narrower (wdth 94, weight 470), closed by a vermilion full
+stop, standing on a 2px baseline rule and indented to the title
+column. The full name is always inside the measure — nothing is
+cropped or clipped, on any viewport. On load the letters set into
+the line one by one; on hover Mara widens to 125 while Voss tightens
+to 84, the signature justifying itself. The header repeats the mark
+small. Tabular numerals wherever numbers align.
 Mono is the data voice; if a mono label could be deleted without losing
 information, it was deleted.
 
@@ -46,7 +54,8 @@ floating pill. Case studies keep the entry row position, put the
 artefact at full column width, and set facts in the side columns;
 process steps are numbered sub-entries (01.1, 01.2…). Two-tier index:
 five selected entries with miniatures, then print-era archive rows.
-Mobile is a recomposition: masthead wraps to two cropped lines, kind
+Mobile is a recomposition: the name stacks as two whole lines (Mara
+on the number column, Voss stepped in under it), kind
 moves under the title (never hidden), miniatures go inline.
 
 ## Motion

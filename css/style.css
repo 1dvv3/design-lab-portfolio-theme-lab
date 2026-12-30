@@ -49,7 +49,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   background: var(--paper);
   border-bottom: 1px solid var(--rule);
 }
-.head-name { font-weight: 600; letter-spacing: -.01em; }
+.head-name { font-weight: 640; letter-spacing: -.01em; }
+.head-name em { font-style: italic; font-weight: 500; }
+.name-stop { color: var(--signal); }
 .head-row nav { display: flex; gap: clamp(18px, 3vw, 40px); }
 .head-row nav a {
   padding: 4px 0; color: var(--muted);
@@ -64,24 +66,64 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .register { padding: 0 var(--g); }
 
-/* ---------- masthead: cropped giant name, then the table starts ---------- */
-.masthead { padding-top: clamp(28px, 5vh, 56px); }
+/* ---------- masthead: the name signed into the register ----------
+   A logotype, not cropped display type: "Mara" upright and expanded,
+   "Voss" italic and narrower, closed by a vermilion full stop — the
+   full name always inside the measure, standing on the register's
+   baseline rule, indented to the title column like an entry. */
+.masthead { padding-top: clamp(36px, 6vh, 72px); }
 .masthead-name {
-  font-size: calc((100vw - 2 * var(--g)) * .164);
-  font-weight: 600;
-  font-variation-settings: "wdth" 108;
-  letter-spacing: -.03em;
-  line-height: .82;
-  height: .78em;               /* cap-height crop, kept from v1 */
-  overflow: clip;
+  font-size: clamp(80px, 13vw, 192px);
+  line-height: .98;
+  letter-spacing: -.035em;
   white-space: nowrap;
+  padding: .06em .1em .13em calc(var(--col-no) + 24px);
+  border-bottom: 2px solid var(--ink);
+}
+.name-word { display: inline-block; }
+.name-letter {
+  display: inline-block;
+  font-variation-settings: "wdth" var(--wdth);
+  transition: font-variation-settings .55s var(--ease);
+  transition-delay: calc(var(--i) * 30ms);
+}
+.name-first { --wdth: 118; font-weight: 640; }
+.name-last { --wdth: 94; font-weight: 470; font-style: italic; letter-spacing: -.02em; }
+.masthead-name .name-stop {
+  display: inline-block; font-style: normal; font-weight: 640;
+  margin-left: -.05em;
+}
+/* On hover the signature justifies itself: Mara widens, Voss tightens. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .masthead-name:hover .name-first .name-letter { font-variation-settings: "wdth" 125; }
+  .masthead-name:hover .name-last .name-letter { font-variation-settings: "wdth" 84; }
+}
+/* Load: the letters are set into the line one by one, stop last. */
+@media (prefers-reduced-motion: no-preference) {
+  .name-letter {
+    animation: name-set .65s var(--ease) backwards;
+    animation-delay: calc(var(--i) * 35ms);
+  }
+  .masthead-name .name-stop {
+    animation: name-stop-in .45s var(--ease) .52s backwards;
+  }
+  @keyframes name-set {
+    from {
+      opacity: 0;
+      transform: translateY(.13em);
+      font-variation-settings: "wdth" 68;
+    }
+  }
+  @keyframes name-stop-in {
+    from { opacity: 0; transform: translateY(-.22em); }
+  }
 }
 .masthead-foot {
   display: grid;
   grid-template-columns: var(--col-no) 1fr var(--col-kind) var(--col-year);
   gap: 0 24px;
   padding: 18px 0 22px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--hairline);
 }
 .masthead-foot p { grid-column: 2; max-width: 58ch; }
 .masthead-clock {
@@ -335,12 +377,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* ---------- mobile register: a recomposition, not a squeeze ---------- */
 @media (max-width: 860px) {
   :root { --col-no: 44px; }
+  /* Stacked signature, both words whole: Mara on the number column,
+     Voss stepped in under it, clear of both edges. */
   .masthead-name {
-    font-size: calc((100vw - 2 * var(--g)) * .305);
+    font-size: clamp(64px, 24vw, 118px);
     white-space: normal;
-    height: auto;
+    padding-left: var(--col-no);
   }
-  .masthead-name span { display: block; height: .78em; overflow: clip; }
+  .masthead-name .name-word { display: block; }
+  .masthead-name .name-last { margin-left: .42em; }
   .masthead-foot { grid-template-columns: 1fr auto; }
   .masthead-foot p { grid-column: 1; }
   .masthead-clock { grid-column: 2; }

@@ -79,6 +79,19 @@ def entry_row(p, i, base, href_prefix=None):
 
 PREVIEW = '<div class="preview" data-preview aria-hidden="true"></div>'
 
+def name_letters(word, start):
+    return "".join(
+        f'<span class="name-letter" style="--i:{start + i}">{c}</span>'
+        for i, c in enumerate(word))
+
+# The name as a signed register entry: "Mara" upright and expanded,
+# "Voss" italic and narrower, closed by a vermilion full stop.
+MASTHEAD_NAME = (
+    '<h1 class="masthead-name" aria-label="Mara Voss">'
+    f'<span class="name-word name-first" aria-hidden="true">{name_letters("Mara", 0)}</span> '
+    f'<span class="name-word name-last" aria-hidden="true">{name_letters("Voss", 4)}'
+    '<span class="name-stop">.</span></span></h1>')
+
 def chrome(title, desc, base, current, body, templates=""):
     nav = "".join(
         f'<a href="{base}{href}"{" aria-current=\"page\"" if key == current else ""}>{label}</a>'
@@ -103,7 +116,7 @@ def chrome(title, desc, base, current, body, templates=""):
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="head-row">
-<a class="head-name" href="{base}index.html">Mara Voss</a>
+<a class="head-name" href="{base}index.html" aria-label="Mara Voss, home"><span aria-hidden="true">Mara <em>Voss</em><span class="name-stop">.</span></span></a>
 <nav aria-label="Main">{nav}</nav>
 </header>
 <main id="main" class="register">
@@ -134,7 +147,7 @@ archive = "\n".join(
     for y, t, k in ARCHIVE)
 home = f"""
 <div class="masthead">
-<h1 class="masthead-name"><span>MARA</span> <span>VOSS</span></h1>
+{MASTHEAD_NAME}
 <div class="masthead-foot">
 <p>Websites for small organisations with complicated information — ferry
 timetables, market ledgers, tree registers, library shelves. Designer and
