@@ -1,57 +1,37 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="minimal" data-motion="full" data-base="./">
+<html lang="en" data-base="./">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js')</script>
 <title>Contact, Mara Voss</title>
-<meta name="description" content="One project slot opens in March 2027.">
+<meta name="description" content="Write to Mara Voss about a tangled site.">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./css/style.css">
-<script>
-(function(){var d=document.documentElement,t=null,m=null;
-try{t=localStorage.getItem('ptl-theme');m=localStorage.getItem('ptl-motion')}catch(x){}
-var h=location.hash.match(/theme=([a-z0-9]+)/i);if(h)t=h[1].toLowerCase();
-if(['minimal','swiss','brutalist','y2k','terminal'].indexOf(t)<0)
-t=matchMedia('(prefers-color-scheme: dark)').matches?'terminal':'minimal';
-d.setAttribute('data-theme',t);
-var r=m?m==='reduced':matchMedia('(prefers-reduced-motion: reduce)').matches;
-d.setAttribute('data-motion',r?'reduced':'full');if(!r)d.classList.add('motion');
-setTimeout(function(){d.classList.remove('motion');
-document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in')})},3500);
-})();
-</script>
+<link rel="stylesheet" href="./css/artefacts.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<nav class="nav" aria-label="Main">
-<a class="brand" href="./index.html">MV</a><a href="./index.html">Work</a><a href="./about.html">About</a><a href="./contact.html" aria-current="page">Contact</a>
-<button type="button" data-switcher-open aria-expanded="false" aria-haspopup="true">Skin: <span data-theme-name>minimal</span></button>
-</nav>
-<div class="switcher" hidden role="dialog" aria-label="Theme and motion settings">
-<h2>Choose a skin</h2>
-<div class="skin-grid"><button type="button" data-set-theme="minimal" aria-pressed="false">Modern minimal</button><button type="button" data-set-theme="swiss" aria-pressed="false">Swiss editorial</button><button type="button" data-set-theme="brutalist" aria-pressed="false">Brutalist</button><button type="button" data-set-theme="y2k" aria-pressed="false">Y2K tacky</button><button type="button" data-set-theme="terminal" aria-pressed="false">Terminal</button></div>
-<div class="row"><span>Motion</span>
-<button type="button" class="toggle" data-motion-toggle aria-pressed="false">Full</button></div>
-<p>Your choice is saved on this device and written to the address bar as
-#theme=swiss, so a link can carry a skin with it. Press T to cycle skins,
-Escape to close this panel.</p>
-</div>
-<main id="main">
+<header class="head-row">
+<a class="head-name" href="./index.html">Mara Voss</a>
+<nav aria-label="Main"><a href="./index.html">Work</a><a href="./about.html">About</a><a href="./contact.html" aria-current="page">Contact</a></nav>
+</header>
+<main id="main" class="register">
 
-<header class="case-hero wrap">
-<span class="label">Contact</span>
-<h1 class="case-title">Tell me what is tangled.</h1>
-<div class="hero-sub">
-<p class="hero-intro">One project slot opens in March 2027. A short message
-with what your organisation does and what is not working is plenty to start.</p>
-<dl class="spec"><div><dt>Email</dt><dd>hello@maravoss.example</dd></div><div><dt>Based in</dt><dd>Hobart, Tasmania</dd></div><div><dt>Reply time</dt><dd>Two working days</dd></div><div><dt>Availability</dt><dd>Booking one project from March 2027</dd></div></dl>
-</div></header>
-<section class="wrap reveal" aria-labelledby="form-h">
-<div class="section-head"><h2 id="form-h">Write to me</h2><span class="label">Four fields</span></div>
-<div class="case-grid" style="margin-top:36px"><div class="case-main">
+<div class="leaf-head">
+<span class="no"></span>
+<h1 class="leaf-title">Contact</h1>
+<span class="kind">Write to me</span>
+<span class="year">Hobart</span>
+</div>
+<div class="leaf-grid contact-grid">
+<div class="leaf-main">
+<p class="prose">A short message with what your organisation does and what
+is not working is plenty to start. If your information is tangled and your
+team is small, that is the work I am set up for.</p>
 <form data-contact-form novalidate>
 <div class="field"><label for="f-name">Your name</label>
 <input id="f-name" name="name" autocomplete="name" required placeholder="Jo Fielding">
@@ -67,10 +47,10 @@ with what your organisation does and what is not working is plenty to start.</p>
 <div class="field"><label for="f-msg">What is tangled?</label>
 <textarea id="f-msg" name="message" required placeholder="We run a small ferry service and our timetable is a PDF nobody can read on a phone."></textarea>
 <p class="error">A sentence or two about the project helps me reply usefully.</p></div>
-<button class="btn" type="submit">Send message</button>
-<p class="form-note" style="margin-top:16px">This is a fictional portfolio, so
-the form demonstrates validation and a success state without sending anything.
-On a real site it would post to a form endpoint, with email as the fallback.</p>
+<button class="send" type="submit">Send message</button>
+<p class="form-note">This is a fictional portfolio, so the form demonstrates
+validation and a success state without sending anything. On a real site it
+would post to a form endpoint, with email as the fallback.</p>
 </form>
 <div class="success" data-form-success hidden>
 <h2 tabindex="-1">Message received.</h2>
@@ -78,22 +58,24 @@ On a real site it would post to a form endpoint, with email as the fallback.</p>
 site you would hear back within two working days.</p>
 </div>
 </div>
-<aside class="case-side">
-<dl class="spec"><div><dt>Prefer email</dt><dd>hello@maravoss.example</dd></div><div><dt>Phone</dt><dd>By arrangement</dd></div><div><dt>Meetings</dt><dd>Video call or in Hobart</dd></div></dl>
-</aside></div>
-</section>
+<aside class="leaf-side">
+<dl class="facts">
+<div><dt>Email</dt><dd><button type="button" class="copy-email" data-copy-email="hello@maravoss.example">hello@maravoss.example</button></dd></div>
+<div><dt>Reply time</dt><dd>Two working days</dd></div>
+<div><dt>Meetings</dt><dd>Video call, or in Hobart</dd></div>
+<div><dt>Phone</dt><dd>By arrangement</dd></div>
+</dl>
+</aside>
+</div>
 
 </main>
-<footer><div class="wrap"><div class="foot-grid">
-<p>Mara Voss is a fictional designer. Every client, project, and number on
-this site was invented for a design lab exercise in wearing five skins at once.</p>
-<div>
-<button type="button" class="copy-email" data-copy-email="hello@maravoss.example">hello@maravoss.example (copy)</button>
-<div class="foot-links">
-<a href="./index.html">Work</a><a href="./about.html">About</a>
-<a href="./contact.html">Contact</a></div>
-<p class="meta" style="margin-top:14px">&copy; <span data-year>2026</span> Mara Voss</p>
-</div></div></div></footer>
+<footer class="foot-row">
+<p>Mara Voss is a fictional designer; every client and number here was invented for a design lab.</p>
+<p class="foot-set">Set in Archivo and IBM Plex Mono. &copy; <span data-year>2026</span></p>
+</footer>
+
 <script src="./js/app.js" defer></script>
+<script src="./js/artefacts.js" defer></script>
+<script src="./js/preview.js" defer></script>
 </body>
 </html>

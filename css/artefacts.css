@@ -1,0 +1,217 @@
+/* portfolio-theme-lab v2 — working miniatures, preview plane, slivers,
+   view transitions. Hard-stuff builder component CSS; link AFTER style.css.
+   Register tokens come from style.css; fallbacks keep this file standalone. */
+
+:root {
+  --paper: #f3f3f0; --ink: #16191b; --muted: #4c5457; --signal: #c63d14;
+  --hairline: rgb(22 25 27 / .18); --rule: rgb(22 25 27 / .55);
+  --house: cubic-bezier(.25,.74,.22,.99);
+}
+
+/* ---------- the artefact (one markup, mini + full) ---------- */
+.artefact {
+  --art: var(--ink);
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--rule);
+  font-size: 14px; line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.artefact[data-artefact="ferry"]  { --art: #14506b; }
+.artefact[data-artefact="ledger"] { --art: #8a5a06; }
+.artefact[data-artefact="canopy"] { --art: #2e6b34; }
+.artefact[data-artefact="shelf"]  { --art: #23272b; }
+.artefact[data-artefact="signal"] { --art: #c63d14; }
+.artefact.is-full { font-size: 16px; }
+.artefact *, .artefact *::before, .artefact *::after { box-sizing: border-box; }
+
+.art-plate { margin: 0; border-bottom: 1px solid var(--rule); }
+.art-plate img { display: block; width: 100%; height: 76px; object-fit: cover; }
+.artefact.is-full .art-plate img { height: clamp(150px, 26vw, 260px); }
+
+.art-head {
+  display: flex; justify-content: space-between; gap: 16px; align-items: baseline;
+  padding: 10px 14px; border-bottom: 1px solid var(--rule);
+  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12.5px;
+}
+.art-name { font-weight: 500; }
+.art-live { color: var(--art); white-space: nowrap; }
+.artefact.is-full .art-head { padding: 14px 20px; font-size: 14px; }
+
+.art-list { list-style: none; margin: 0; padding: 0; }
+.art-row {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 7px 14px; border-bottom: 1px solid var(--hairline);
+}
+.artefact.is-full .art-row { padding: 11px 20px; }
+.art-row:last-child { border-bottom: 0; }
+.art-row time { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; }
+.art-row.is-cancelled { color: var(--muted); }
+.art-row.is-cancelled time { text-decoration: line-through; text-decoration-color: var(--signal); }
+
+/* ferry */
+.art-next {
+  display: flex; align-items: baseline; gap: 12px; padding: 10px 14px 2px;
+}
+.art-next-label { color: var(--muted); }
+.art-next strong {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 34px; font-weight: 500; letter-spacing: -.02em; color: var(--art);
+}
+.artefact.is-full .art-next strong { font-size: 56px; }
+.art-next [data-ferry-countdown] { color: var(--muted); }
+.art-tabs { display: flex; flex-wrap: wrap; gap: 0; padding: 8px 14px 10px; }
+.artefact.is-full .art-tabs { padding: 12px 20px 14px; }
+.art-tab {
+  font: inherit; font-size: 13px; cursor: pointer; background: none; color: var(--muted);
+  border: 1px solid var(--hairline); border-left: 0; padding: 5px 10px; border-radius: 0;
+}
+.art-tab:first-child { border-left: 1px solid var(--hairline); }
+.art-tab[aria-pressed="true"] { color: var(--paper); background: var(--art); border-color: var(--art); }
+
+/* ledger */
+.art-amt { margin-left: auto; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.art-btns { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--rule); }
+.art-btn {
+  font: inherit; font-size: 13px; cursor: pointer; text-align: left;
+  background: none; color: var(--ink); border: 0; border-radius: 0;
+  border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+  padding: 8px 10px; display: flex; flex-direction: column; gap: 1px;
+}
+.art-btn span { font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--art); }
+.art-btn:hover, .art-btn:focus-visible { background: rgb(22 25 27 / .05); }
+.art-btn:active { background: var(--art); color: var(--paper); }
+.art-btn:active span { color: var(--paper); }
+.art-foot {
+  display: flex; justify-content: space-between; gap: 16px; align-items: baseline;
+  padding: 9px 14px; color: var(--muted); font-size: 13px;
+}
+.artefact.is-full .art-foot { padding: 13px 20px; }
+.art-link {
+  font: inherit; cursor: pointer; background: none; border: 0; padding: 0;
+  color: var(--art); text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* canopy */
+.art-search {
+  display: flex; align-items: baseline; gap: 12px; padding: 10px 14px;
+  border-bottom: 1px solid var(--rule); color: var(--muted);
+}
+.art-search input {
+  font: inherit; flex: 1; min-width: 0; color: var(--ink);
+  background: none; border: 0; border-bottom: 1px solid var(--rule);
+  border-radius: 0; padding: 2px 0;
+}
+.art-search input:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.art-no { font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--art); min-width: 2ch; }
+.art-tree-main { display: flex; flex-direction: column; }
+.art-tree-main span { color: var(--muted); font-size: 13px; }
+.art-street { margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.artefact:not(.is-full) .art-street { display: none; }
+.art-empty { margin: 0; padding: 12px 14px; color: var(--muted); }
+
+/* night shelf */
+.art-loan { display: grid; grid-template-columns: 1fr auto;
+  grid-template-areas: "main btn" "due btn"; column-gap: 12px; row-gap: 2px; }
+.artefact.is-full .art-loan { grid-template-columns: 1fr auto auto;
+  grid-template-areas: "main due btn"; align-items: center; }
+.art-loan-main { grid-area: main; display: flex; flex-direction: column; min-width: 0; }
+.art-loan-main span { color: var(--muted); font-size: 13px; }
+.art-due { grid-area: due; white-space: nowrap; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; color: var(--muted); }
+.art-loan .art-renew { grid-area: btn; }
+.art-due.is-overdue { color: var(--signal); }
+.art-renew {
+  flex: none; border: 1px solid var(--rule); padding: 4px 12px; align-self: center;
+}
+.art-renew[disabled] { color: var(--muted); border-color: var(--hairline); cursor: default; }
+
+/* signal garden */
+.art-week { display: grid; grid-template-columns: repeat(7, 1fr); }
+.art-day { border-right: 1px solid var(--hairline); padding: 8px 0 4px; min-width: 0; }
+.art-day:last-child { border-right: 0; }
+.art-day h3 {
+  margin: 0; padding: 0 10px 6px; font-size: 13px; font-weight: 500;
+  font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--muted);
+}
+.art-day.is-today h3 { color: var(--signal); }
+.art-prog { display: flex; flex-direction: column; padding: 5px 10px; border-top: 1px solid var(--hairline); font-size: 13px; }
+.art-prog time { font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--muted); }
+.art-prog.is-now { background: rgb(198 61 20 / .08); }
+.art-prog.is-now time { color: var(--signal); font-weight: 500; }
+/* mini: today only, full width rows */
+.artefact:not(.is-full) .art-week { display: block; }
+.artefact:not(.is-full) .art-day { display: none; border-right: 0; }
+.artefact:not(.is-full) .art-day.is-today { display: block; }
+.artefact:not(.is-full) .art-week:not(:has(.is-today)) .art-day:first-child { display: block; }
+.artefact:not(.is-full) .art-prog { flex-direction: row; gap: 12px; align-items: baseline; }
+@media (max-width: 760px) {
+  .artefact.is-full .art-week { grid-template-columns: repeat(2, 1fr); }
+  .artefact.is-full .art-day { border-bottom: 1px solid var(--hairline); }
+}
+
+/* ---------- inline mount (touch / narrow / no-JS) ---------- */
+.entry-artefact { display: none; }
+@media (hover: none), (max-width: 760px) {
+  .entry-artefact { display: block; margin: 4px 0 18px; }
+}
+/* wide touch (hover:none handled above); first-tap summon state for
+   coarse pointers on wide screens is driven by .is-open from preview.js */
+@media (hover: hover) and (pointer: coarse) and (min-width: 761px) {
+  html.js .entry-artefact { display: none; }
+  html.js .entry.is-open .entry-artefact { display: block; margin: 4px 0 18px; }
+}
+html:not(.js) .entry-artefact { display: block; margin: 4px 0 18px; }
+
+/* ---------- cursor-follow preview plane ---------- */
+.preview {
+  position: fixed; left: 0; top: 0; z-index: 60;
+  width: min(340px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px); overflow: hidden;
+  pointer-events: none;
+  opacity: 0; visibility: hidden;
+  transition: opacity .22s var(--house), visibility 0s linear .22s;
+  will-change: transform, opacity;
+}
+.preview.on { opacity: 1; visibility: visible; transition: opacity .22s var(--house); }
+.preview .artefact { box-shadow: 0 18px 44px rgb(22 25 27 / .18); }
+/* preview plane trims long registers to a readable window */
+.preview [data-canopy-list] .art-row:nth-child(n+5) { display: none; }
+@media (hover: none), (max-width: 760px) { .preview { display: none; } }
+
+/* ---------- neighbour slivers (case pages) ---------- */
+.sliver {
+  position: fixed; top: 50%; z-index: 40; translate: 0 -50%;
+  display: flex; align-items: center; gap: 10px;
+  writing-mode: vertical-rl;
+  padding: 18px 7px; background: var(--paper); color: var(--muted);
+  border: 1px solid var(--hairline); text-decoration: none; font-size: 13px;
+}
+.sliver-prev { left: 0; border-left: 0; rotate: 180deg; }
+.sliver-next { right: 0; border-right: 0; }
+.sliver:hover, .sliver:focus-visible { color: var(--ink); border-color: var(--rule); }
+.sliver:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.sliver-no { font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--signal); }
+@media (max-width: 1100px) { .sliver { display: none; } }
+
+/* ---------- cross-document view transitions ----------
+   Row title + miniature morph into the case page's title + full artefact.
+   Names are assigned by preview.js on the outgoing entry (uniqueness-safe);
+   the case page carries them statically. No support (Firefox) = instant load. */
+@view-transition { navigation: auto; }
+[data-vt-title] { view-transition-name: entry-title; }
+[data-vt-artefact] { view-transition-name: artefact; }
+::view-transition-old(root) { animation: vt-out .36s var(--house) both; }
+::view-transition-new(root) { animation: vt-in .36s var(--house) both; }
+::view-transition-group(entry-title),
+::view-transition-group(artefact) { animation-duration: .36s; animation-timing-function: var(--house); }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; translate: 0 10px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .preview { transition: none; }
+  ::view-transition-old(root), ::view-transition-new(root),
+  ::view-transition-group(entry-title), ::view-transition-group(artefact) {
+    animation: none !important;
+  }
+}

@@ -1,76 +1,60 @@
-# Portfolio Theme Lab
+# Mara Voss — the register
 
-A fictional designer/developer portfolio (Mara Voss, Hobart) built as a theme
-laboratory: the same content wears five complete skins, switched live.
+A fictional designer/developer portfolio (Mara Voss, Hobart) set as one
+ruled editorial register: masthead, five project entries, an earlier-work
+archive tier, and a colophon. No hero, no services/process/CTA sections,
+no skin switcher — v2 commits to the single style v1 was rehearsing.
+The v1 five-skin site is preserved at the `v1` git tag.
 
-**Pages:** home (giant-name hero, spec sheet, ruled work list, services,
-process), five full case-study pages under `projects/`, about, contact with a
-validated form.
+**Pages:** home (the register), five case studies under `projects/` that
+continue the same table at full width, about and contact as register
+leaves. Case studies chain with neighbour slivers and a Next.N entry row
+instead of returning to a menu.
 
-## The five skins
+## The system
 
-| Skin | System |
-| --- | --- |
-| Modern minimal | Warm bone `#faf7f0`, Archivo 500 sentence case, 14px radius, glass pill nav |
-| Swiss editorial | Paper/ink/red `#c80018`, uppercase Archivo 700, zero radius, red rule on the hero name |
-| Brutalist | Pure black/white, safety orange fills, Archivo 900, 3px borders, hard offset shadows, instant hovers |
-| Y2K tacky | Chrome-gradient hero text, bubble pink/blue/lime, Verdana + Comic Sans, gloss pills, marquee, sparkle marks |
-| Terminal | Phosphor green `#33ff66` on near-black, JetBrains Mono everywhere, `//` labels, blinking cursor after the name |
+- Paper `#f3f3f0`, ink `#16191b`, hairlines, tabular numerals, and one
+  vermilion `#c63d14` with clerical jobs only: current-entry number,
+  focus ring, selection, next-entry arrow. Never a fill, never body text.
+- Archivo (variable, width axis) for display and body; IBM Plex Mono for
+  data only — entry numbers, years, times, fact values. Sentence case
+  throughout; label:value rows survive only where the label is data a
+  reader would look up.
+- The name is set at measure width and cropped by its cap height, as in
+  v1; on mobile it wraps to two cropped lines and the miniature artefacts
+  move inline under each entry.
+- Each entry summons a working miniature of the project itself (departure
+  board, cash book, tree register, loans list, week grid) — real DOM
+  prerendered from `data/content.json`, with a generated photographic
+  plate per project in `assets/plates/`. Hover/focus summons it on a
+  cursor-follow plane; touch and no-JS get it inline; clicking through
+  morphs title + artefact into the case page via cross-document View
+  Transitions, with an instant-load fallback. Scrolling rules each
+  hairline in (native scroll-driven animation, finished rule as the
+  resting state) and marks the centred entry's number vermilion.
 
-Switch via the **Skin** button in the nav, the `T` key, or a link hash such as
-`index.html#theme=swiss`. The choice persists in `localStorage`; a first visit
-with a dark OS preference starts in terminal. A motion toggle in the same
-panel switches between full and reduced motion, defaulting to the OS
-`prefers-reduced-motion` setting. Every skin keeps body text at 4.5:1 contrast
-or better.
+## Content pipeline
 
-## Techniques borrowed from the reference sites
+All content lives in `data/content.json` (artefact data under
+`projects[].artefact`). `python3 tools/build.py` prerenders every page —
+that HTML is the complete no-JS site; JavaScript only summons
+miniatures, runs the ferry clock, marks the current entry, and handles
+the form and copy-email button. There is no runtime re-render.
 
-- **surya-aditya (signature):** three-variable palette (`--b/--w/--a`),
-  grid-as-variable (`--g` gutter, `--col` column unit), binary type scale,
-  giant cropped nowrap name sized to measure, label:value spec-sheet rows,
-  ruled work list with a lerped cursor-follow preview.
-- **adamperlis:** floating glass pill nav (minimal skin), copy-email button
-  with a width-locked "Copied" swap, pre-paint class script with a 3.5s
-  failsafe so content is never trapped hidden.
-- **Vide Infra house system (discovermarket et al.):** house easing
-  `cubic-bezier(.25,.74,.22,.99)`, rolling colour-fill hovers, generous
-  section rhythm.
-- **follow.art:** commitment to flat colour fields in the work-row hover and
-  case visuals; square corners where the skin demands it.
-- **Playbook variant guidance:** Swiss, brutalist, Y2K, and terminal skins
-  follow the per-variant recipes (fonts, colour, radius, motion character).
-
-No reference-site copy, imagery, logos, or brand palettes were used. All
-people, clients, projects, and numbers are fictional and labelled as such in
-the footer.
-
-## CMS-driven content
-
-All content lives in `data/content.json`. Two paths render it:
-
-1. `python3 tools/build.py` prerenders every page from the JSON. That HTML is
-   the complete no-JS / `file://` fallback core.
-2. At runtime `js/app.js` fetches the JSON and re-renders the work list, so a
-   content edit shows up before the next rebuild. If the fetch fails (for
-   example on `file://`), the prerendered rows simply stay.
+Markup contracts between builders are documented at the top of
+`tools/build.py` (layout) and `tools/artefacts.py` (miniatures).
 
 ## How to run
 
-No build step needed to view: open `index.html` directly, or serve the folder:
+Open `index.html`, or serve the folder:
 
 ```sh
 python3 -m http.server 8000
-# then visit http://localhost:8000/
 ```
 
-All paths are relative, so it works from `file://` and from a GitHub Pages
-project subpath. The only external dependency is Google Fonts (Archivo, IBM
-Plex Mono, JetBrains Mono, Space Mono); every skin stays legible on system
-fallbacks if fonts fail. No JavaScript libraries are used: the preview lerp,
-reveals, switcher, and form validation are hand-rolled vanilla JS animating
-transform and opacity only.
+Relative paths throughout; works from `file://` and GitHub Pages. Only
+external dependency is Google Fonts (Archivo + IBM Plex Mono), free.
+No JS libraries.
 
-To change content: edit `data/content.json`, run `python3 tools/build.py`,
-commit. To add a skin: add one `html[data-theme="..."]` token block in
-`css/style.css` and one entry in the switcher list in `tools/build.py`.
+All people, clients, projects, and numbers are fictional, and the footer
+says so.
