@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="minimal" data-motion="full" data-base="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mara Voss, Designer and front-end developer</title>
+<meta name="description" content="I design and build websites for small organisations with complicated information: ferry timetables, market ledgers, tree registers, library shelves. The work is mostly sorting, naming, and making the next step obvious.">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/style.css">
+<script>
+(function(){var d=document.documentElement,t=null,m=null;
+try{t=localStorage.getItem('ptl-theme');m=localStorage.getItem('ptl-motion')}catch(x){}
+var h=location.hash.match(/theme=([a-z0-9]+)/i);if(h)t=h[1].toLowerCase();
+if(['minimal','swiss','brutalist','y2k','terminal'].indexOf(t)<0)
+t=matchMedia('(prefers-color-scheme: dark)').matches?'terminal':'minimal';
+d.setAttribute('data-theme',t);
+var r=m?m==='reduced':matchMedia('(prefers-reduced-motion: reduce)').matches;
+d.setAttribute('data-motion',r?'reduced':'full');if(!r)d.classList.add('motion');
+setTimeout(function(){d.classList.remove('motion');
+document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in')})},3500);
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Main">
+<a class="brand" href="./index.html">MV</a><a href="./index.html" aria-current="page">Work</a><a href="./about.html">About</a><a href="./contact.html">Contact</a>
+<button type="button" data-switcher-open aria-expanded="false" aria-haspopup="true">Skin: <span data-theme-name>minimal</span></button>
+</nav>
+<div class="switcher" hidden role="dialog" aria-label="Theme and motion settings">
+<h2>Choose a skin</h2>
+<div class="skin-grid"><button type="button" data-set-theme="minimal" aria-pressed="false">Modern minimal</button><button type="button" data-set-theme="swiss" aria-pressed="false">Swiss editorial</button><button type="button" data-set-theme="brutalist" aria-pressed="false">Brutalist</button><button type="button" data-set-theme="y2k" aria-pressed="false">Y2K tacky</button><button type="button" data-set-theme="terminal" aria-pressed="false">Terminal</button></div>
+<div class="row"><span>Motion</span>
+<button type="button" class="toggle" data-motion-toggle aria-pressed="false">Full</button></div>
+<p>Your choice is saved on this device and written to the address bar as
+#theme=swiss, so a link can carry a skin with it. Press T to cycle skins,
+Escape to close this panel.</p>
+</div>
+<main id="main">
+
+<header class="hero wrap">
+<h1 class="hero-name">MARA VOSS</h1>
+<div class="marquee" aria-hidden="true"><span>welcome 2 my site!! sign the guestbook ~*~ best viewed at 800x600 ~*~ now with five skins ~*~ welcome 2 my site!! sign the guestbook ~*~ best viewed at 800x600 ~*~ now with five skins ~*~&nbsp;</span></div>
+<div class="hero-sub">
+<p class="hero-intro">I design and build websites for small organisations with complicated information: ferry timetables, market ledgers, tree registers, library shelves. The work is mostly sorting, naming, and making the next step obvious.</p>
+<dl class="spec"><div><dt>Role</dt><dd>Designer and front-end developer</dd></div><div><dt>Based in</dt><dd>Hobart, Tasmania</dd></div><div><dt>Availability</dt><dd>Booking one project from March 2027</dd></div><div><dt>Projects below</dt><dd>5 case studies</dd></div></dl>
+</div>
+</header>
+<section class="wrap" aria-labelledby="work-h">
+<div class="section-head"><h2 id="work-h">Selected work</h2>
+<span class="label">2024 to 2026</span></div>
+<ol class="work-list" data-work-list><li class="work-row"><a href="./projects/ferry-fieldnotes.html" data-hue="harbour" data-mark="07:40"><span class="idx">01</span><span class="title">Fieldnotes for Ferries</span><span class="kind">Timetable site and offline schedule</span><span class="year">2026</span></a></li><li class="work-row"><a href="./projects/ledger-and-lark.html" data-hue="ochre" data-mark="$48"><span class="idx">02</span><span class="title">Ledger and Lark</span><span class="kind">Bookkeeping tool for market stalls</span><span class="year">2025</span></a></li><li class="work-row"><a href="./projects/canopy-register.html" data-hue="leaf" data-mark="11,204"><span class="idx">03</span><span class="title">Canopy Register</span><span class="kind">Public tree inventory</span><span class="year">2025</span></a></li><li class="work-row"><a href="./projects/night-shelf.html" data-hue="ink" data-mark="23:15"><span class="idx">04</span><span class="title">Night Shelf</span><span class="kind">After-hours library catalogue</span><span class="year">2024</span></a></li><li class="work-row"><a href="./projects/signal-garden.html" data-hue="signal" data-mark="98.7"><span class="idx">05</span><span class="title">Signal Garden</span><span class="kind">Radio schedule and programme archive</span><span class="year">2024</span></a></li></ol>
+<div class="preview" aria-hidden="true"><span class="mark"></span></div>
+<noscript><p class="form-note">You are reading the prerendered core of this site.
+The work list above is complete; JavaScript only adds the skin switcher,
+the cursor preview, and live rendering from data/content.json.</p></noscript>
+</section>
+<section class="wrap reveal" aria-labelledby="do-h">
+<div class="section-head"><h2 id="do-h">What I do</h2><span class="label">Four services</span></div>
+<ul class="rows"><li><h3>Site design and build</h3><p>Marketing and information sites, designed and coded by the same person, handed over with a content guide.</p></li><li><h3>Information sorting</h3><p>Audits of tangled pages, forms, and catalogues. Output is a labelled map and a shorter site.</p></li><li><h3>Design systems in miniature</h3><p>Tokens, type scale, and a handful of components a small team can keep consistent without a platform.</p></li><li><h3>Accessibility passes</h3><p>Keyboard paths, contrast checks, and plain-language rewrites for sites that already exist.</p></li></ul>
+</section>
+<section class="wrap reveal" aria-labelledby="how-h">
+<div class="section-head"><h2 id="how-h">How a project runs</h2><span class="label">Three stages</span></div>
+<ul class="rows">
+<li><h3>Sort</h3><p>We list everything the site must say, in the words your visitors use. Most projects get shorter here.</p></li>
+<li><h3>Build</h3><p>Design and code happen together, in the browser, with your real content from the first week.</p></li>
+<li><h3>Hand over</h3><p>You get the site, one content file, and a short guide. The test of the work is whether you still need me. You should not.</p></li>
+</ul>
+</section>
+<section class="wrap reveal"><div class="panel">
+<p class="lede">One project slot opens in March 2027. If your information is
+tangled and your team is small, that is the work I am set up for.</p>
+<a class="btn" href="./contact.html">Start a conversation</a>
+<a class="btn ghost" href="./about.html">Read about me first</a>
+</div></section>
+
+</main>
+<footer><div class="wrap"><div class="foot-grid">
+<p>Mara Voss is a fictional designer. Every client, project, and number on
+this site was invented for a design lab exercise in wearing five skins at once.</p>
+<div>
+<button type="button" class="copy-email" data-copy-email="hello@maravoss.example">hello@maravoss.example (copy)</button>
+<div class="foot-links">
+<a href="./index.html">Work</a><a href="./about.html">About</a>
+<a href="./contact.html">Contact</a></div>
+<p class="meta" style="margin-top:14px">&copy; <span data-year>2026</span> Mara Voss</p>
+</div></div></div></footer>
+<script src="./js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="minimal" data-motion="full" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Garden, Mara Voss</title>
+<meta name="description" content="A schedule grid that volunteers can update, and an archive listeners can actually search.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<script>
+(function(){var d=document.documentElement,t=null,m=null;
+try{t=localStorage.getItem('ptl-theme');m=localStorage.getItem('ptl-motion')}catch(x){}
+var h=location.hash.match(/theme=([a-z0-9]+)/i);if(h)t=h[1].toLowerCase();
+if(['minimal','swiss','brutalist','y2k','terminal'].indexOf(t)<0)
+t=matchMedia('(prefers-color-scheme: dark)').matches?'terminal':'minimal';
+d.setAttribute('data-theme',t);
+var r=m?m==='reduced':matchMedia('(prefers-reduced-motion: reduce)').matches;
+d.setAttribute('data-motion',r?'reduced':'full');if(!r)d.classList.add('motion');
+setTimeout(function(){d.classList.remove('motion');
+document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in')})},3500);
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Main">
+<a class="brand" href="../index.html">MV</a><a href="../index.html" aria-current="page">Work</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+<button type="button" data-switcher-open aria-expanded="false" aria-haspopup="true">Skin: <span data-theme-name>minimal</span></button>
+</nav>
+<div class="switcher" hidden role="dialog" aria-label="Theme and motion settings">
+<h2>Choose a skin</h2>
+<div class="skin-grid"><button type="button" data-set-theme="minimal" aria-pressed="false">Modern minimal</button><button type="button" data-set-theme="swiss" aria-pressed="false">Swiss editorial</button><button type="button" data-set-theme="brutalist" aria-pressed="false">Brutalist</button><button type="button" data-set-theme="y2k" aria-pressed="false">Y2K tacky</button><button type="button" data-set-theme="terminal" aria-pressed="false">Terminal</button></div>
+<div class="row"><span>Motion</span>
+<button type="button" class="toggle" data-motion-toggle aria-pressed="false">Full</button></div>
+<p>Your choice is saved on this device and written to the address bar as
+#theme=swiss, so a link can carry a skin with it. Press T to cycle skins,
+Escape to close this panel.</p>
+</div>
+<main id="main">
+
+<header class="case-hero wrap">
+<span class="label">Case study 05 / 05</span>
+<h1 class="case-title">Signal Garden</h1>
+<p class="lede">A schedule grid that volunteers can update, and an archive listeners can actually search.</p>
+<div class="case-visual" data-hue="signal" role="img"
+aria-label="Abstract colour panel for Signal Garden, marked 98.7">
+<span class="mark">98.7</span>
+<span class="cap">Radio schedule and programme archive</span></div>
+</header>
+<div class="wrap"><div class="case-grid">
+<div class="case-main">
+<h2>The problem</h2><div class="prose"><p>Forty volunteer presenters kept the schedule in a shared document that drifted from reality. Recordings lived on a hard drive under the desk, named by date, findable only by the person who recorded them.</p></div>
+<h2>How it was built</h2><div class="step"><h3>The grid is the site</h3><p>The home page is the week, drawn as a ruled grid with the current programme marked. Presenters edit one row in a data file; the grid and the archive update together.</p></div><div class="step"><h3>Name things for listeners</h3><p>Programmes are filed by topic and presenter, with a one-line description written for someone who has never heard the show.</p></div><div class="step"><h3>Train, then leave</h3><p>Two evening sessions, a four-page guide, and a practice copy of the site. I have not been needed since, which was the point.</p></div>
+<h2>What changed</h2><div class="prose"><p>The archive holds 1,900 programmes. The station&#x27;s most-listened recording is a 2019 interview with a lighthouse keeper, found by search rather than luck.</p></div>
+</div>
+<aside class="case-side">
+<dl class="spec"><div><dt>Client</dt><dd>A fictional community radio station</dd></div><div><dt>Year</dt><dd>2024</dd></div><div><dt>Role</dt><dd>Design, build, volunteer training</dd></div><div><dt>Built with</dt><dd>Static site, audio archive, JSON schedule</dd></div><div><dt>Presenters</dt><dd>40 volunteers</dd></div><div><dt>Programmes archived</dt><dd>1,900</dd></div><div><dt>Guide length</dt><dd>4 pages</dd></div><div><dt>Updates by</dt><dd>Presenters themselves</dd></div></dl>
+</aside>
+</div>
+<a class="next-project" href="./ferry-fieldnotes.html">
+<span class="label">Next case study</span>
+<span class="title">Fieldnotes for Ferries</span></a>
+</div>
+
+</main>
+<footer><div class="wrap"><div class="foot-grid">
+<p>Mara Voss is a fictional designer. Every client, project, and number on
+this site was invented for a design lab exercise in wearing five skins at once.</p>
+<div>
+<button type="button" class="copy-email" data-copy-email="hello@maravoss.example">hello@maravoss.example (copy)</button>
+<div class="foot-links">
+<a href="../index.html">Work</a><a href="../about.html">About</a>
+<a href="../contact.html">Contact</a></div>
+<p class="meta" style="margin-top:14px">&copy; <span data-year>2026</span> Mara Voss</p>
+</div></div></div></footer>
+<script src="../js/app.js" defer></script>
+</body>
+</html>

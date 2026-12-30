@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="minimal" data-motion="full" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Shelf, Mara Voss</title>
+<meta name="description" content="The catalogue, rewritten for the hours when the library is closed and the staff are asleep.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<script>
+(function(){var d=document.documentElement,t=null,m=null;
+try{t=localStorage.getItem('ptl-theme');m=localStorage.getItem('ptl-motion')}catch(x){}
+var h=location.hash.match(/theme=([a-z0-9]+)/i);if(h)t=h[1].toLowerCase();
+if(['minimal','swiss','brutalist','y2k','terminal'].indexOf(t)<0)
+t=matchMedia('(prefers-color-scheme: dark)').matches?'terminal':'minimal';
+d.setAttribute('data-theme',t);
+var r=m?m==='reduced':matchMedia('(prefers-reduced-motion: reduce)').matches;
+d.setAttribute('data-motion',r?'reduced':'full');if(!r)d.classList.add('motion');
+setTimeout(function(){d.classList.remove('motion');
+document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in')})},3500);
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Main">
+<a class="brand" href="../index.html">MV</a><a href="../index.html" aria-current="page">Work</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+<button type="button" data-switcher-open aria-expanded="false" aria-haspopup="true">Skin: <span data-theme-name>minimal</span></button>
+</nav>
+<div class="switcher" hidden role="dialog" aria-label="Theme and motion settings">
+<h2>Choose a skin</h2>
+<div class="skin-grid"><button type="button" data-set-theme="minimal" aria-pressed="false">Modern minimal</button><button type="button" data-set-theme="swiss" aria-pressed="false">Swiss editorial</button><button type="button" data-set-theme="brutalist" aria-pressed="false">Brutalist</button><button type="button" data-set-theme="y2k" aria-pressed="false">Y2K tacky</button><button type="button" data-set-theme="terminal" aria-pressed="false">Terminal</button></div>
+<div class="row"><span>Motion</span>
+<button type="button" class="toggle" data-motion-toggle aria-pressed="false">Full</button></div>
+<p>Your choice is saved on this device and written to the address bar as
+#theme=swiss, so a link can carry a skin with it. Press T to cycle skins,
+Escape to close this panel.</p>
+</div>
+<main id="main">
+
+<header class="case-hero wrap">
+<span class="label">Case study 04 / 05</span>
+<h1 class="case-title">Night Shelf</h1>
+<p class="lede">The catalogue, rewritten for the hours when the library is closed and the staff are asleep.</p>
+<div class="case-visual" data-hue="ink" role="img"
+aria-label="Abstract colour panel for Night Shelf, marked 23:15">
+<span class="mark">23:15</span>
+<span class="cap">After-hours library catalogue</span></div>
+</header>
+<div class="wrap"><div class="case-grid">
+<div class="case-main">
+<h2>The problem</h2><div class="prose"><p>The library&#x27;s catalogue software was built for staff. Members searching at night met session timeouts, jargon, and a hold button that appeared only after login. Renewals, the most common task, took seven screens.</p></div>
+<h2>How it was built</h2><div class="step"><h3>Watch the night traffic</h3><p>Anonymised logs showed most visits between 9pm and midnight were renewals and hold checks. Those two tasks became the home page.</p></div><div class="step"><h3>One screen per task</h3><p>Renewing shows every loan with a plain date and one button. No tabs, no popups, nothing that expires while you read it.</p></div><div class="step"><h3>Type you can read tired</h3><p>18px body text, generous line height, dates written as words. Tested with members over seventy, at their kitchen tables, in the evening.</p></div>
+<h2>What changed</h2><div class="prose"><p>Renewals completed online rose from 31 percent to 68 percent of all renewals in a year, and the morning phone queue at the front desk mostly disappeared.</p></div>
+</div>
+<aside class="case-side">
+<dl class="spec"><div><dt>Client</dt><dd>A fictional regional library service</dd></div><div><dt>Year</dt><dd>2024</dd></div><div><dt>Role</dt><dd>Design and build</dd></div><div><dt>Built with</dt><dd>HTML, CSS, small JS catalogue</dd></div><div><dt>Peak use</dt><dd>9pm to midnight</dd></div><div><dt>Renewal screens</dt><dd>7 down to 1</dd></div><div><dt>Body text</dt><dd>18px</dd></div><div><dt>Online renewals</dt><dd>31% to 68%</dd></div></dl>
+</aside>
+</div>
+<a class="next-project" href="./signal-garden.html">
+<span class="label">Next case study</span>
+<span class="title">Signal Garden</span></a>
+</div>
+
+</main>
+<footer><div class="wrap"><div class="foot-grid">
+<p>Mara Voss is a fictional designer. Every client, project, and number on
+this site was invented for a design lab exercise in wearing five skins at once.</p>
+<div>
+<button type="button" class="copy-email" data-copy-email="hello@maravoss.example">hello@maravoss.example (copy)</button>
+<div class="foot-links">
+<a href="../index.html">Work</a><a href="../about.html">About</a>
+<a href="../contact.html">Contact</a></div>
+<p class="meta" style="margin-top:14px">&copy; <span data-year>2026</span> Mara Voss</p>
+</div></div></div></footer>
+<script src="../js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="minimal" data-motion="full" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canopy Register, Mara Voss</title>
+<meta name="description" content="Eleven thousand street trees, each with a page a resident can read before ringing the council.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<script>
+(function(){var d=document.documentElement,t=null,m=null;
+try{t=localStorage.getItem('ptl-theme');m=localStorage.getItem('ptl-motion')}catch(x){}
+var h=location.hash.match(/theme=([a-z0-9]+)/i);if(h)t=h[1].toLowerCase();
+if(['minimal','swiss','brutalist','y2k','terminal'].indexOf(t)<0)
+t=matchMedia('(prefers-color-scheme: dark)').matches?'terminal':'minimal';
+d.setAttribute('data-theme',t);
+var r=m?m==='reduced':matchMedia('(prefers-reduced-motion: reduce)').matches;
+d.setAttribute('data-motion',r?'reduced':'full');if(!r)d.classList.add('motion');
+setTimeout(function(){d.classList.remove('motion');
+document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in')})},3500);
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Main">
+<a class="brand" href="../index.html">MV</a><a href="../index.html" aria-current="page">Work</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+<button type="button" data-switcher-open aria-expanded="false" aria-haspopup="true">Skin: <span data-theme-name>minimal</span></button>
+</nav>
+<div class="switcher" hidden role="dialog" aria-label="Theme and motion settings">
+<h2>Choose a skin</h2>
+<div class="skin-grid"><button type="button" data-set-theme="minimal" aria-pressed="false">Modern minimal</button><button type="button" data-set-theme="swiss" aria-pressed="false">Swiss editorial</button><button type="button" data-set-theme="brutalist" aria-pressed="false">Brutalist</button><button type="button" data-set-theme="y2k" aria-pressed="false">Y2K tacky</button><button type="button" data-set-theme="terminal" aria-pressed="false">Terminal</button></div>
+<div class="row"><span>Motion</span>
+<button type="button" class="toggle" data-motion-toggle aria-pressed="false">Full</button></div>
+<p>Your choice is saved on this device and written to the address bar as
+#theme=swiss, so a link can carry a skin with it. Press T to cycle skins,
+Escape to close this panel.</p>
+</div>
+<main id="main">
+
+<header class="case-hero wrap">
+<span class="label">Case study 03 / 05</span>
+<h1 class="case-title">Canopy Register</h1>
+<p class="lede">Eleven thousand street trees, each with a page a resident can read before ringing the council.</p>
+<div class="case-visual" data-hue="leaf" role="img"
+aria-label="Abstract colour panel for Canopy Register, marked 11,204">
+<span class="mark">11,204</span>
+<span class="cap">Public tree inventory</span></div>
+</header>
+<div class="wrap"><div class="case-grid">
+<div class="case-main">
+<h2>The problem</h2><div class="prose"><p>Residents rang about pruning, roots, and fallen limbs. The answers existed in an internal database with codes like SP-44 and COND:3. Publishing the database as-is would have answered nothing and alarmed everyone.</p></div>
+<h2>How it was built</h2><div class="step"><h3>Translate the codes</h3><p>Every internal code got a plain sentence, reviewed with the arborists. COND:3 became: this tree is checked every year because its canopy is thinning.</p></div><div class="step"><h3>A page per tree</h3><p>Each tree has a stable address residents can share, with species, planting year, last inspection, and what work is planned. Pages are generated from the register export, so they stay current.</p></div><div class="step"><h3>Search by street</h3><p>People know their street, not the tree ID. Search starts with the street name and shows the trees in house-number order.</p></div>
+<h2>What changed</h2><div class="prose"><p>In the first six months, calls about planned pruning dropped by roughly a third, and the arborists started linking tree pages in their reply letters instead of describing locations from memory.</p></div>
+</div>
+<aside class="case-side">
+<dl class="spec"><div><dt>Client</dt><dd>A fictional city council arborist team</dd></div><div><dt>Year</dt><dd>2025</dd></div><div><dt>Role</dt><dd>Information design and front end</dd></div><div><dt>Built with</dt><dd>Static site, SVG maps, JSON records</dd></div><div><dt>Trees listed</dt><dd>11,204</dd></div><div><dt>Pages generated</dt><dd>11,204</dd></div><div><dt>Codes translated</dt><dd>47</dd></div><div><dt>Search starts with</dt><dd>Street name</dd></div></dl>
+</aside>
+</div>
+<a class="next-project" href="./night-shelf.html">
+<span class="label">Next case study</span>
+<span class="title">Night Shelf</span></a>
+</div>
+
+</main>
+<footer><div class="wrap"><div class="foot-grid">
+<p>Mara Voss is a fictional designer. Every client, project, and number on
+this site was invented for a design lab exercise in wearing five skins at once.</p>
+<div>
+<button type="button" class="copy-email" data-copy-email="hello@maravoss.example">hello@maravoss.example (copy)</button>
+<div class="foot-links">
+<a href="../index.html">Work</a><a href="../about.html">About</a>
+<a href="../contact.html">Contact</a></div>
+<p class="meta" style="margin-top:14px">&copy; <span data-year>2026</span> Mara Voss</p>
+</div></div></div></footer>
+<script src="../js/app.js" defer></script>
+</body>
+</html>
