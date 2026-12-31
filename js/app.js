@@ -28,6 +28,26 @@
       });
     }, { rootMargin: "-45% 0px -45% 0px" });
     entries.forEach(function (entry) { io.observe(entry); });
+    var tiers = [];
+    document.querySelectorAll(".tier-head").forEach(function (head) {
+      var h2 = head.querySelector("h2");
+      if (h2) tiers.push([head, h2.textContent]);
+    });
+    var archive = document.querySelector(".archive");
+    if (archive) tiers.push([archive, "Earlier work"]);
+    var colophon = document.querySelector(".colophon");
+    if (colophon) tiers.push([colophon, "The colophon"]);
+    if (tiers.length) {
+      var tio = new IntersectionObserver(function (records) {
+        records.forEach(function (record) {
+          if (!record.isIntersecting) return;
+          var bar = document.querySelector("[data-bar-current]");
+          var hit = tiers.filter(function (t) { return t[0] === record.target; })[0];
+          if (bar && hit) bar.textContent = hit[1];
+        });
+      }, { rootMargin: "-45% 0px -45% 0px" });
+      tiers.forEach(function (t) { tio.observe(t[0]); });
+    }
   }
 
   /* ---- copy email: label swaps to "Copied", then back ---- */
@@ -43,10 +63,23 @@
           btn.textContent = label; btn.classList.remove("is-copied");
         }, 1600);
       };
+      var email = btn.getAttribute("data-copy-email");
+      var fallback = function () {
+        var ta = document.createElement("textarea");
+        ta.value = email;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        ta.remove();
+        if (ok) done();
+        else btn.textContent = email; /* never claim a copy that failed */
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(btn.getAttribute("data-copy-email")).then(done, done);
+        navigator.clipboard.writeText(email).then(done, fallback);
       } else {
-        done();
+        fallback();
       }
     });
   });
@@ -83,7 +116,7 @@
     var fmt = null;
     try {
       fmt = new Intl.DateTimeFormat("en-AU", {
-        timeZone: "Australia/Hobart", hour12: false,
+        timeZone: "Australia/Hobart", hourCycle: "h23",
         hour: "2-digit", minute: "2-digit", second: "2-digit"
       });
     } catch (err) { fmt = null; }

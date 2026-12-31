@@ -441,7 +441,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 :root {
   --signal: #b93a12;            /* 5.1:1 on paper — small text safe */
   --col-year: 124px;            /* "2023 to now" never wraps */
-  --head-h: 53px;
+  --head-h: 61px; /* measured sticky header height */
   --dim: color-mix(in srgb, var(--ink) 36%, var(--paper));
 }
 .title-noun, .tier-head h2 em, .masthead-foot em {
@@ -703,7 +703,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .art-tab { min-height: 44px; padding: 8px 6px; text-align: center; }
   .art-btn, .art-renew { min-height: 44px; }
   .artefact.is-full .art-week { grid-template-columns: 1fr 1fr; }
-  .artefact.is-full .art-day.is-today { grid-column: 1 / -1; order: -1; }
+  .artefact.is-full .art-day.is-today { grid-column: auto; order: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-snap-type: none; }

@@ -29,7 +29,7 @@
     var img = document.createElement("img");
     img.src = base + "assets/cutouts/" + spec[0];
     img.alt = "";
-    img.loading = "lazy";
+    img.loading = "eager"; /* ready before its row arrives */
     img.decoding = "async";
     slot.appendChild(img);
     cutImgs.push(slot);
@@ -42,7 +42,7 @@
     slot.setAttribute("aria-hidden", "true");
     var rimg = document.createElement("img");
     rimg.src = base + "assets/cutouts/ruler-pencil.webp";
-    rimg.alt = ""; rimg.loading = "lazy"; rimg.decoding = "async";
+    rimg.alt = ""; rimg.loading = "eager"; /* ready before its row arrives */ rimg.decoding = "async";
     slot.appendChild(rimg);
     aboutPlate.appendChild(slot);
     cutImgs.push(slot);
@@ -129,7 +129,9 @@
     range.selectNodeContents(el);
     return range.getBoundingClientRect().width;
   }
+  var justifyTarget = null; /* measured width the name must stay inside */
   function justify() {
+    name.style.letterSpacing = "";
     var cs = getComputedStyle(name);
     var padL = parseFloat(cs.paddingLeft) || 0;
     var padR = parseFloat(cs.paddingRight) || 0;
@@ -138,6 +140,7 @@
     name.style.fontSize = "";
     words.forEach(function (w) { w.style.fontSize = ""; });
     if (innerWidth > 860) {
+      justifyTarget = { mode: "one", inner: inner };
       for (var i = 0; i < 3; i++) {
         var w = rangeWidth(name);
         if (!w) break;
@@ -147,9 +150,11 @@
         name.style.fontSize = next.toFixed(2) + "px";
       }
     } else {
+      justifyTarget = { mode: "words", targets: [] };
       words.forEach(function (word) {
         var indent = word.classList.contains("name-last") ? 44 : 0;
         var target = inner - indent - (indent ? 0 : 3);
+        justifyTarget.targets.push(target);
         for (var i = 0; i < 3; i++) {
           var w = rangeWidth(word);
           if (!w) break;
@@ -194,8 +199,30 @@
         '"wdth" ' + s.wdth.toFixed(1) + ', "wght" ' + Math.round(s.wght);
       drift += (s.wdth - s.baseWdth) * (s.first ? 1 : 0.8);
     });
-    /* compensate total width so the stop never crosses the margin */
-    name.style.letterSpacing = (-0.035 - drift * 0.0011).toFixed(4) + "em";
+    /* compensate total width so the stop never crosses the margin:
+       estimate from drift, then measure and correct exactly */
+    var spacing = -0.035 - drift * 0.0011;
+    name.style.letterSpacing = spacing.toFixed(4) + "em";
+    if (justifyTarget) {
+      /* letter-spacing bites on fewer glyphs than there are letters
+         (inline-block words), so correct iteratively to convergence */
+      var per = justifyTarget.mode === "one" ? 5 : 2.5;
+      var size = parseFloat(getComputedStyle(name).fontSize) || 100;
+      for (var pass = 0; pass < 3; pass++) {
+        var excess = 0;
+        if (justifyTarget.mode === "one") {
+          excess = rangeWidth(name) - justifyTarget.inner;
+        } else {
+          words.forEach(function (word, i) {
+            excess = Math.max(excess,
+              rangeWidth(word) - (justifyTarget.targets[i] || 0));
+          });
+        }
+        if (excess <= 0.5) break;
+        spacing -= excess / (per * size);
+        name.style.letterSpacing = spacing.toFixed(4) + "em";
+      }
+    }
   }
   function frame(t) {
     raf = null;

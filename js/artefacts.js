@@ -41,14 +41,14 @@
       if (row && row.classList.contains("is-cancelled")) return;
       var p = t.getAttribute("data-sailing").split(":");
       var m = +p[0] * 60 + +p[1];
-      if (m > nowMin && m < nextMin) { nextMin = m; next = t.getAttribute("data-sailing"); }
+      if (m >= nowMin && m < nextMin) { nextMin = m; next = t.getAttribute("data-sailing"); }
     });
     /* miniatures show a 4-sailing window from the next departure */
     if (!art.classList.contains("is-full")) {
       var rows = Array.prototype.slice.call(list.querySelectorAll(".art-row"));
       var start = rows.findIndex(function (r) {
         var t = r.querySelector("[data-sailing]").getAttribute("data-sailing").split(":");
-        return +t[0] * 60 + +t[1] > nowMin;
+        return +t[0] * 60 + +t[1] >= nowMin;
       });
       if (start < 0) start = 0;
       /* always 4: late evening wraps to tomorrow's first boats,
@@ -86,10 +86,31 @@
       var first = list.querySelector("[data-sailing]");
       if (nextEl && first) nextEl.textContent = first.getAttribute("data-sailing");
       if (cd) cd.textContent = "first boat tomorrow";
+      if (ring) {
+        ring.style.setProperty("--ring", "0deg");
+        ring.style.setProperty("--hand", (now.second * 6) + "deg");
+      }
     }
+    if (cd && next && nextMin === nowMin) cd.textContent = "now";
+    /* statuses are computed, not baked in: past boats ran, the
+       wrapped miniature window is tomorrow's boats */
+    art.querySelectorAll("[data-ferry-list] .art-row").forEach(function (row) {
+      if (row.classList.contains("is-cancelled")) return;
+      var t = row.querySelector("[data-sailing]");
+      var status = row.querySelector("span");
+      if (!t || !status) return;
+      var pp = t.getAttribute("data-sailing").split(":");
+      var mm = +pp[0] * 60 + +pp[1];
+      status.textContent = mm < nowMin
+        ? (art.classList.contains("is-full") || row.hidden ? "Ran" : "Tomorrow")
+        : "Running";
+    });
   }
   var ferryArts = new Set(), ferryTimer = null;
   function ferryLoop() {
+    ferryArts.forEach(function (art) {
+      if (!art.isConnected) ferryArts.delete(art);
+    });
     if (document.hidden || !ferryArts.size) { ferryTimer = null; return; }
     ferryArts.forEach(ferryTick);
     ferryTimer = setTimeout(ferryLoop, reduced.matches ? 30000 : 1000);
@@ -176,12 +197,25 @@
     });
   }
 
+  var signalArts = new Set(), signalTimer = null;
   function hydrate(root) {
     (root || document).querySelectorAll("[data-artefact]").forEach(function (art) {
       var kind = art.getAttribute("data-artefact");
       if (kind === "ferry") ferryWatch(art);
       else if (kind === "shelf") shelfInit(art);
-      else if (kind === "signal") signalInit(art);
+      else if (kind === "ledger") ledgerTotal(art, false);
+      else if (kind === "signal") {
+        signalInit(art);
+        signalArts.add(art);
+        if (!signalTimer) {
+          signalTimer = setInterval(function () {
+            signalArts.forEach(function (a) {
+              if (!a.isConnected) signalArts.delete(a);
+              else signalInit(a);
+            });
+          }, 30000);
+        }
+      }
     });
   }
 
@@ -256,6 +290,11 @@
     }
   });
   function ledgerTotal(art, roll) {
+    var undoBtn = art.querySelector("[data-ledger-undo]");
+    if (undoBtn) {
+      undoBtn.disabled =
+        !art.querySelector("[data-ledger-list] .art-row");
+    }
     var total = 0;
     art.querySelectorAll("[data-ledger-list] [data-amt]").forEach(function (el) {
       total += +el.dataset.amt;

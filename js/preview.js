@@ -222,6 +222,22 @@
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") hide();
   });
+  /* keyboard focus leaving the register dismisses a hover plane */
+  document.addEventListener("focusin", function (ev) {
+    if (!ev.target.closest || !ev.target.closest("a[data-entry]")) hide();
+  });
+  /* plate images ready before the first hover, no blank strip */
+  if (fine.matches) {
+    var preload = function () {
+      document.querySelectorAll("template[data-artefact-template]")
+        .forEach(function (tpl) {
+          var img = tpl.content.querySelector(".art-plate img");
+          if (img) { var i = new Image(); i.src = img.getAttribute("src"); }
+        });
+    };
+    if ("requestIdleCallback" in window) requestIdleCallback(preload, { timeout: 2500 });
+    else setTimeout(preload, 1200);
+  }
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && raf) { cancelAnimationFrame(raf); raf = null; }
   });

@@ -489,3 +489,69 @@ html:not(.js) .entry-artefact { display: block; margin: 4px 0 18px; }
 @media (max-width: 860px) {
   .cutout-slot--seam { top: -72px; height: 88px; }
 }
+
+/* ================================================================
+   V4 bug scan fixes (small polish, no redesign)
+   ================================================================ */
+/* plate parallax must stay inside the plate border */
+.plate { overflow: hidden; }
+/* about ruler rests on the photo seam, inside the plate */
+.cutout-slot--about { bottom: 50px; }
+/* seam cut-out rests on the photo/caption seam, never over caption text */
+.cutout-slot--seam { top: -152px; }
+/* next-entry row has an arrow column: cut-out clears the kind text */
+@media (min-width: 861px) {
+  .next-entries .cutout-slot { right: 534px; }
+}
+/* intermediate widths: cut-outs stay left of the kind column rule */
+@media (min-width: 861px) and (max-width: 1150px) {
+  .entry .cutout-slot { right: 478px; width: 112px; height: 92px; }
+  .entry[data-entry="ferry-fieldnotes"] .cutout-slot { width: 140px; height: 72px; }
+  .entry[data-entry="night-shelf"] .cutout-slot { right: 492px; width: 76px; height: 96px; }
+  .entry[data-entry="signal-garden"] .cutout-slot { right: 488px; width: 92px; height: 92px; }
+  .next-entries .cutout-slot { right: 534px; }
+}
+@media (max-width: 860px) {
+  .cutout-slot--about { bottom: 74px; right: 18px; }
+  /* seam cut-out covered the caption + artefact head on mobile;
+     the plate and artefact imagery already carry it */
+  .cutout-slot--seam { display: none; }
+  /* ferry/lamp clear of the title and the year */
+  .entry[data-entry="ferry-fieldnotes"] .cutout-slot {
+    top: 6px; width: 104px; height: 48px;
+  }
+  .entry[data-entry="night-shelf"] .cutout-slot {
+    top: 2px; width: 49px; height: 64px;
+  }
+  /* renew stamp clear of the due date */
+  .art-stamp { right: 10px; }
+}
+/* signal week: programme rules align across days */
+.art-week .art-day { display: flex; flex-direction: column; }
+.art-week .art-list { flex: 1; display: flex; flex-direction: column; }
+.art-week .art-prog { flex: 1; }
+/* signal head fits the preview plane on one line */
+.preview [data-artefact="signal"] .art-head {
+  flex-wrap: nowrap; font-size: 11.5px;
+}
+.preview [data-artefact="signal"] .art-name { white-space: nowrap; }
+/* ledger undo with nothing to undo */
+.art-link[disabled] { opacity: .4; cursor: default; text-decoration: none; }
+/* v4 round 2: seam fully above caption; next-entry specificity;
+   ferry/lamp have no empty measure at intermediate widths */
+.cutout-slot--seam { top: -164px; }
+.cutout-slot--seam[data-cutout="night-shelf"] { top: -174px; }
+@media (min-width: 861px) {
+  .next-entries .entry[data-entry] .cutout-slot { right: 534px; }
+  .next-entries .entry[data-entry="night-shelf"] .cutout-slot { right: 548px; }
+  .next-entries .entry[data-entry="signal-garden"] .cutout-slot { right: 544px; }
+}
+@media (min-width: 861px) and (max-width: 1150px) {
+  .entry[data-entry="ferry-fieldnotes"] .cutout-slot,
+  .entry[data-entry="night-shelf"] .cutout-slot { display: none; }
+}
+@media (max-width: 860px) {
+  .entry[data-entry="ferry-fieldnotes"] .cutout-slot {
+    top: 10px; width: 92px; height: 42px;
+  }
+}
