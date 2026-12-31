@@ -21,11 +21,14 @@
 </header>
 <main id="main" class="register">
 
-<div class="leaf-head">
-<span class="no"></span>
-<h1 class="leaf-title">Contact</h1>
-<span class="kind">Write to me</span>
+<div class="leaf-head leaf-head--plain">
+<h1 class="leaf-title">Write to <em class="title-noun">me</em></h1>
+<span class="kind">One project from March 2027</span>
 <span class="year">Hobart</span>
+</div>
+<div class="contact-poster">
+<button type="button" class="copy-email copy-email--poster" data-copy-email="hello@maravoss.example">hello@maravoss.example</button>
+<span class="colophon-note">Tap to copy, or use the form below.</span>
 </div>
 <div class="leaf-grid contact-grid">
 <div class="leaf-main">
@@ -34,26 +37,26 @@ is not working is plenty to start. If your information is tangled and your
 team is small, that is the work I am set up for.</p>
 <form data-contact-form novalidate>
 <div class="field"><label for="f-name">Your name</label>
-<input id="f-name" name="name" autocomplete="name" required placeholder="Jo Fielding">
-<p class="error">Please add your name so I know who I am replying to.</p></div>
+<input id="f-name" name="name" autocomplete="name" required aria-describedby="e-name">
+<p class="error" id="e-name">Please add your name so I know who I am replying to.</p></div>
 <div class="field"><label for="f-email">Email</label>
-<input id="f-email" name="email" type="email" autocomplete="email" required placeholder="jo@example.org">
-<p class="error">That email address looks incomplete. Check for a missing @ or ending.</p></div>
+<input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email">
+<p class="error" id="e-email">That email address looks incomplete. Check for a missing @ or ending.</p></div>
 <div class="field"><label for="f-kind">Kind of project</label>
 <select id="f-kind" name="kind">
 <option>New site</option><option>Sorting an existing site</option>
 <option>Design system in miniature</option><option>Accessibility pass</option>
 <option>Not sure yet</option></select></div>
 <div class="field"><label for="f-msg">What is tangled?</label>
-<textarea id="f-msg" name="message" required placeholder="We run a small ferry service and our timetable is a PDF nobody can read on a phone."></textarea>
-<p class="error">A sentence or two about the project helps me reply usefully.</p></div>
+<textarea id="f-msg" name="message" required aria-describedby="e-msg"></textarea>
+<p class="error" id="e-msg">A sentence or two about the project helps me reply usefully.</p></div>
 <button class="send" type="submit">Send message</button>
 <p class="form-note">This is a fictional portfolio, so the form demonstrates
 validation and a success state without sending anything. On a real site it
 would post to a form endpoint, with email as the fallback.</p>
 </form>
 <div class="success" data-form-success hidden>
-<h2 tabindex="-1">Message received.</h2>
+<h2 tabindex="-1">Message <em>received.</em></h2>
 <p>Thank you. In this fictional version nothing left your browser. On the real
 site you would hear back within two working days.</p>
 </div>
@@ -70,8 +73,8 @@ site you would hear back within two working days.</p>
 
 </main>
 <footer class="foot-row">
-<p>Mara Voss is a fictional designer; every client and number here was invented for a design lab.</p>
-<p class="foot-set">Set in Archivo and IBM Plex Mono. &copy; <span data-year>2026</span></p>
+<p>Mara Voss is fictional; every client and number here was invented for a design lab. Set in Archivo and IBM Plex Mono.</p>
+<p class="foot-set">Hobart <span data-clock>--:--:--</span> &middot; &copy; <span data-year>2026</span></p>
 </footer>
 
 <script src="./js/app.js" defer></script>

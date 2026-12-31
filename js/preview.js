@@ -1,13 +1,25 @@
-/* portfolio-theme-lab v2 — cursor-follow miniature preview.
-   Hover: lerped follow + velocity tilt + scale settle on swap.
-   Keyboard focus: plane anchors to the entry row (v1 never showed it).
-   Touch: inline strips (CSS) + first-tap summon on wide coarse pointers.
-   Reduced motion: instant anchored preview, no follow, no tilt.
-   The rAF loop stops when the plane is hidden and settled. */
+/* portfolio-theme-lab v3 — builder B: preview plane with spring physics.
+   One fixed 360x460 plate for every project; the miniature is composed
+   inside it (plate, head, a window of the register — ferry shows the
+   next 4 sailings, never all 11). The plane follows on an underdamped
+   spring: momentum, breathing overshoot, velocity tilt + stretch,
+   soft stop. Swaps clip-wipe bottom-to-top while the plane keeps its
+   physics. The plane never covers the active title; keyboard focus
+   parks it aligned to the row. Demonstrate-mode lives in artefacts.js
+   (MVArtefacts.demonstrate). Reduced motion: anchored, no follow. */
 (function () {
   "use strict";
   var fine = matchMedia("(hover:hover) and (pointer:fine)");
   var reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* masthead engine + cut-outs ride along (keeps build.py C's) */
+  var self = document.currentScript;
+  if (self && self.src) {
+    var m = document.createElement("script");
+    m.src = self.src.replace(/preview\.js(\?.*)?$/, "masthead.js");
+    m.defer = true;
+    document.head.appendChild(m);
+  }
 
   var plane = document.querySelector("[data-preview], .preview");
   if (!plane) {
@@ -19,15 +31,15 @@
   plane.setAttribute("aria-hidden", "true");
   plane.setAttribute("inert", "");
 
-  /* anchors only: layout also puts data-entry="<slug>" on the row <li> */
   var entries = Array.prototype.slice.call(
-    document.querySelectorAll("a[data-entry], a.sliver"));
+    document.querySelectorAll("a[data-entry]"));
   if (!entries.length) return;
 
+  var W = 360, H = 460;
   function slugOf(entry) {
     if (entry.getAttribute("data-slug")) return entry.getAttribute("data-slug");
-    var m = (entry.getAttribute("href") || "").match(/projects\/([a-z0-9-]+)\.html/);
-    return m ? m[1] : null;
+    var m2 = (entry.getAttribute("href") || "").match(/projects\/([a-z0-9-]+)\.html/);
+    return m2 ? m2[1] : null;
   }
   function miniatureFor(slug) {
     var tpl = document.querySelector('template[data-artefact-template="' + slug + '"]');
@@ -36,84 +48,137 @@
     return mount ? mount.cloneNode(true) : null;
   }
 
-  var W = 340, H = 420;               /* plane size, re-measured on swap */
-  var x = innerWidth / 2, y = innerHeight / 2;   /* plane centre */
-  var tx = x, ty = y;                            /* target centre */
-  var vx = 0, tilt = 0, scale = 1, scaleV = 0;
-  var raf = null, active = null, mode = null;    /* mode: 'hover' | 'focus' */
-  var mouseX = x, mouseY = y;
+  var x = innerWidth / 2, y = innerHeight / 2, vx = 0, vy = 0;
+  var tx = x, ty = y;
+  var raf = null, lastT = 0, active = null, mode = null;
+  var mouseX = x, mouseY = y, stopDemo = null;
 
   function clampTarget(cx, cy) {
-    var m = 16;
     return [
-      Math.max(W / 2 + m, Math.min(innerWidth - W / 2 - m, cx)),
-      Math.max(H / 2 + m, Math.min(innerHeight - H / 2 - m, cy))
+      Math.max(16, Math.min(innerWidth - W - 16, cx)),
+      Math.max(66, Math.min(innerHeight - H - 16, cy))
     ];
   }
-  function hoverTarget() {
-    /* sit beside the cursor; flip sides near the right edge */
-    var side = mouseX > innerWidth - W - 64 ? -1 : 1;
-    return clampTarget(mouseX + side * (W / 2 + 30), mouseY);
+  function titleRight(entry) {
+    var t = entry.querySelector("[data-entry-title], .title");
+    return t ? t.getBoundingClientRect().right
+             : entry.getBoundingClientRect().left;
+  }
+  function hoverTarget(entry) {
+    var wantX = Math.max(titleRight(entry) + 28, mouseX + 40);
+    return clampTarget(wantX, mouseY - H / 2);
   }
   function focusTarget(entry) {
     var r = entry.getBoundingClientRect();
-    return clampTarget(r.right - W / 2, r.top + r.height / 2);
+    return clampTarget(titleRight(entry) + 28, r.top);
   }
   function render() {
+    var tilt = Math.max(-5, Math.min(5, vx * 0.0035));
+    var stretch = 1 + Math.min(0.03, Math.abs(vx) * 0.000022);
+    var squash = 1 - Math.min(0.018, Math.abs(vy) * 0.000014);
     plane.style.transform =
-      "translate(" + (x - W / 2) + "px," + (y - H / 2) + "px)" +
-      " rotate(" + tilt.toFixed(2) + "deg) scale(" + scale.toFixed(3) + ")";
+      "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)" +
+      " rotate(" + tilt.toFixed(2) + "deg)" +
+      " scale(" + stretch.toFixed(3) + "," + squash.toFixed(3) + ")";
+    plane.style.setProperty("--plate-x",
+      Math.max(-6, Math.min(6, -vx * 0.004)).toFixed(1) + "px");
+    plane.style.setProperty("--plate-y",
+      Math.max(-6, Math.min(6, -vy * 0.004)).toFixed(1) + "px");
   }
-  function loop() {
+  function loop(t) {
     raf = null;
-    var dx = tx - x, dy = ty - y;
-    x += dx * 0.12; y += dy * 0.12;
-    vx = vx * 0.82 + (dx * 0.12) * 0.18;
-    var wantTilt = Math.max(-6, Math.min(6, vx * 0.55));
-    tilt += (wantTilt - tilt) * 0.14;
-    /* scale settle spring 0.96 -> 1 (keeps velocity if interrupted) */
-    scaleV += (1 - scale) * 0.16; scaleV *= 0.72; scale += scaleV;
+    var dt = Math.min(0.032, (t - (lastT || t)) / 1000) || 0.016;
+    lastT = t;
+    var steps = 3, h = dt / steps, K = 105, C = 15.5;
+    for (var i = 0; i < steps; i++) {
+      vx += ((tx - x) * K - vx * C) * h;
+      vy += ((ty - y) * K - vy * C) * h;
+      x += vx * h;
+      y += vy * h;
+    }
     render();
-    var settled = Math.abs(dx) < 0.4 && Math.abs(dy) < 0.4 &&
-                  Math.abs(tilt) < 0.05 && Math.abs(1 - scale) < 0.002;
-    if (plane.classList.contains("on") || !settled) raf = requestAnimationFrame(loop);
+    var settled = Math.abs(tx - x) < 0.3 && Math.abs(ty - y) < 0.3 &&
+                  Math.abs(vx) < 4 && Math.abs(vy) < 4;
+    if (plane.classList.contains("on") || !settled) {
+      raf = requestAnimationFrame(loop);
+    }
   }
   function kick() { if (!raf && !reduced.matches) raf = requestAnimationFrame(loop); }
+
+  function setActiveRow(entry) {
+    document.querySelectorAll(".entry.is-preview-active").forEach(function (r) {
+      r.classList.remove("is-preview-active");
+    });
+    var list = entry && entry.closest(".entries");
+    document.querySelectorAll(".entries.has-preview").forEach(function (l) {
+      if (l !== list) l.classList.remove("has-preview");
+    });
+    if (entry) {
+      var row = entry.closest(".entry");
+      if (row) row.classList.add("is-preview-active");
+      if (list) list.classList.add("has-preview");
+    }
+  }
 
   function show(entry, how) {
     var slug = slugOf(entry);
     if (!slug) return;
+    var firstShow = !plane.classList.contains("on");
     if (active !== entry) {
       var mini = miniatureFor(slug);
       if (!mini) return;
-      plane.replaceChildren(mini);
-      if (window.MVArtefacts) window.MVArtefacts.hydrate(plane);
-      W = plane.offsetWidth || W;
-      H = Math.min(plane.scrollHeight || H, innerHeight - 32);
-      if (!reduced.matches && mode) scale = 0.96;   /* settle only on swap */
+      var layer = document.createElement("div");
+      layer.className = "preview-layer";
+      layer.appendChild(mini);
+      if (stopDemo) { stopDemo(); stopDemo = null; }
+      if (firstShow || reduced.matches || !plane.firstChild) {
+        plane.replaceChildren(layer);
+      } else {
+        plane.appendChild(layer);
+        var anim = layer.animate(
+          [{ clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0 0 0 0)" }],
+          { duration: 420, easing: "cubic-bezier(.19,1,.22,1)", fill: "both" });
+        var outgoing = plane.firstChild;
+        anim.onfinish = function () {
+          if (outgoing !== layer && outgoing.parentNode === plane) outgoing.remove();
+          layer.style.clipPath = "";
+        };
+        while (plane.children.length > 2) plane.firstChild.remove();
+      }
+      if (window.MVArtefacts) {
+        window.MVArtefacts.hydrate(plane);
+        if (!reduced.matches && window.MVArtefacts.demonstrate) {
+          stopDemo = window.MVArtefacts.demonstrate(layer, slug);
+        }
+      }
       active = entry;
     }
     mode = how;
-    var t = how === "focus" ? focusTarget(entry) : hoverTarget();
+    var t = how === "focus" ? focusTarget(entry) : hoverTarget(entry);
     tx = t[0]; ty = t[1];
-    if (reduced.matches || !plane.classList.contains("on") && how === "focus") {
-      x = tx; y = ty; tilt = 0; scale = 1; render();
+    if (firstShow) {
+      x = tx - 26; y = ty + 14; vx = 260; vy = -120;
+      if (reduced.matches || how === "focus") { x = tx; y = ty; vx = vy = 0; }
+      render();
     }
+    if (reduced.matches) { x = tx; y = ty; render(); }
     plane.classList.add("on");
+    setActiveRow(entry);
     kick();
   }
   function hide(entry) {
     if (entry && active !== entry) return;
     active = null; mode = null;
+    if (stopDemo) { stopDemo(); stopDemo = null; }
     plane.classList.remove("on");
-    kick(); /* loop runs out the settle, then stops */
+    setActiveRow(null);
+    kick();
   }
 
   entries.forEach(function (entry) {
     entry.addEventListener("pointerenter", function (ev) {
       if (!fine.matches || ev.pointerType !== "mouse") return;
       mouseX = ev.clientX; mouseY = ev.clientY;
-      if (!plane.classList.contains("on")) { x = mouseX; y = mouseY; }
       show(entry, "hover");
     });
     entry.addEventListener("pointerleave", function (ev) {
@@ -125,12 +190,11 @@
     entry.addEventListener("blur", function () {
       if (mode === "focus") hide(entry);
     });
-    /* wide coarse pointer: first tap summons inline miniature, second opens.
-       Narrow/touch layouts already show the strip, so taps navigate. */
     entry.addEventListener("click", function (ev) {
       var row = entry.closest(".entry");
       var mount = row && row.querySelector("[data-artefact-mount]");
-      if (mount && !fine.matches && innerWidth > 760 && !row.classList.contains("is-open")) {
+      if (mount && !fine.matches && innerWidth > 760 &&
+          !row.classList.contains("is-open")) {
         ev.preventDefault();
         document.querySelectorAll(".entry.is-open").forEach(function (r) {
           r.classList.remove("is-open");
@@ -146,7 +210,7 @@
     if (ev.pointerType !== "mouse") return;
     mouseX = ev.clientX; mouseY = ev.clientY;
     if (mode === "hover" && active) {
-      var t = hoverTarget(); tx = t[0]; ty = t[1]; kick();
+      var t = hoverTarget(active); tx = t[0]; ty = t[1]; kick();
     }
   }, { passive: true });
   addEventListener("scroll", function () {
@@ -162,16 +226,16 @@
     if (document.hidden && raf) { cancelAnimationFrame(raf); raf = null; }
   });
 
-  /* Cross-document View Transitions: name the outgoing title + miniature so
-     they morph into the case page's [data-vt-title] / [data-vt-artefact].
-     Names must be unique per page or the whole transition aborts. */
   function assignTransitionNames(entry) {
     if (reduced.matches) return;
     document.querySelectorAll("[data-vt-out]").forEach(function (el) {
       el.style.viewTransitionName = ""; el.removeAttribute("data-vt-out");
     });
-    var title = entry.querySelector("[data-entry-title], .entry-title, .title, .sliver-title");
-    if (title) { title.style.viewTransitionName = "entry-title"; title.setAttribute("data-vt-out", ""); }
+    var title = entry.querySelector("[data-entry-title], .title");
+    if (title) {
+      title.style.viewTransitionName = "entry-title";
+      title.setAttribute("data-vt-out", "");
+    }
     var mini = null;
     if (plane.classList.contains("on") && active === entry) {
       mini = plane.querySelector(".artefact");
@@ -180,6 +244,9 @@
       var mount = row && row.querySelector("[data-artefact-mount] .artefact");
       if (mount && mount.offsetParent !== null) mini = mount;
     }
-    if (mini) { mini.style.viewTransitionName = "artefact"; mini.setAttribute("data-vt-out", ""); }
+    if (mini) {
+      mini.style.viewTransitionName = "artefact";
+      mini.setAttribute("data-vt-out", "");
+    }
   }
 })();

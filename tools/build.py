@@ -36,6 +36,15 @@ projects[].artefact. Other hooks: .entry.is-current (app.js marks the
 centred entry), [data-copy-email], [data-contact-form], [data-year].
 preview.js names the outgoing title/miniature entry-title/artefact
 for the cross-document view transition, matched on the case page.
+
+V3 contract (builder C, landed first): titles carry one italic noun
+(<em class="title-noun">) + fit vars (--fit-scale/--fit-wdth/--fit-weight);
+each .entry has <span class="cutout-slot" data-cutout="slug"> for the
+generated cut-out; case pages: .case-summary under the title,
+.plate.case-plate full width, .case-stage grid (prose + .stage-sticky
+artefact/facts), seam cut-out slot; masthead foot + register bar carry
+[data-clock] live Hobart time; next row is a plain entry row with arrow
+(no "Next entry"/"Next.N", no slivers).
 """
 import json, html, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
@@ -55,23 +64,40 @@ DESK_PLATE = ("assets/plates/desk-proofs.webp",
 
 # Second tier of the index: print-era work, rows only, no case studies.
 ARCHIVE = [
-    ("2022", "Council rates notice, rewritten in plain language", "Print, Studio Fernbank"),
-    ("2021", "Outpatient wayfinding, regional hospital", "Signage, Studio Fernbank"),
-    ("2020", "Price cards for sixty market stalls", "Print, independent"),
-    ("2019", "Bruny Island ferry timetable, printed edition", "Print, Harbour Print Co."),
-    ("2017", "Annual report, Derwent Ferry Cooperative", "Print, Harbour Print Co."),
-    ("2014", "Bus timetable posters, city network", "Print, Harbour Print Co."),
+    ("2022", "Council rates notice, rewritten in plain language", "Studio Fernbank"),
+    ("2021", "Outpatient wayfinding, regional hospital", "Studio Fernbank"),
+    ("2020", "Price cards for sixty market stalls", "Independent"),
+    ("2019", "Bruny Island ferry timetable, printed edition", "Harbour Print Co."),
+    ("2017", "Annual report, Derwent Ferry Cooperative", "Harbour Print Co."),
+    ("2014", "Bus timetable posters, city network", "Harbour Print Co."),
 ]
 
-def entry_row(p, i, base, href_prefix=None):
+# Fit-to-measure title data: long titles set narrower, short titles
+# wider/heavier; one italic noun each, echoing the logotype's Voss.
+TITLE_FIT = {
+    "ferry-fieldnotes": ("Ferries", .80, 90, 560),
+    "ledger-and-lark": ("Lark", .96, 104, 580),
+    "canopy-register": ("Register", .90, 98, 560),
+    "night-shelf": ("Shelf", 1.22, 122, 640),
+    "signal-garden": ("Garden", 1.08, 114, 600),
+}
+
+def title_html(p):
+    noun, scale, wdth, weight = TITLE_FIT[p["slug"]]
+    title = e(p["title"]).replace(noun, f'<em class="title-noun">{noun}</em>', 1)
+    return (f'<span class="title entry-title" data-entry-title '
+            f'style="--fit-scale:{scale};--fit-wdth:{wdth};--fit-weight:{weight}">{title}</span>')
+
+def entry_row(p, i, base, href_prefix=None, arrow=False):
     href = f"{href_prefix or base + 'projects/'}{p['slug']}.html"
     return f"""<li class="entry" data-entry="{p['slug']}">
 <a class="entry-link" data-entry href="{href}" data-slug="{p['slug']}">
 <span class="no">{i + 1:02d}</span>
-<span class="entry-main"><span class="title entry-title" data-entry-title>{e(p['title'])}</span><span class="kind-inline">{e(p['kind'])}</span></span>
+<span class="entry-main">{title_html(p)}<span class="kind-inline">{e(p['kind'])}</span></span>
 <span class="kind">{e(p['kind'])}</span>
-<span class="year">{e(p['year'])}</span>
+<span class="year">{e(p['year'])}</span>{'<span class="entry-arrow" aria-hidden="true">&rarr;</span>' if arrow else ''}
 </a>
+<span class="cutout-slot" data-cutout="{p['slug']}" aria-hidden="true"></span>
 <div class="entry-artefact" data-artefact-mount="{p['slug']}">
 {artefact_html(p, base)}
 </div>
@@ -123,8 +149,8 @@ def chrome(title, desc, base, current, body, templates=""):
 {body}
 </main>
 <footer class="foot-row">
-<p>Mara Voss is a fictional designer; every client and number here was invented for a design lab.</p>
-<p class="foot-set">Set in Archivo and IBM Plex Mono. &copy; <span data-year>2026</span></p>
+<p>Mara Voss is fictional; every client and number here was invented for a design lab. Set in Archivo and IBM Plex Mono.</p>
+<p class="foot-set">Hobart <span data-clock>--:--:--</span> &middot; &copy; <span data-year>2026</span></p>
 </footer>
 {templates}
 <script src="{base}js/app.js" defer></script>
@@ -141,53 +167,57 @@ def facts(rows):
 # ---- home: masthead, five entries, archive tier, colophon ----
 entries = "\n".join(entry_row(p, i, "./") for i, p in enumerate(PROJECTS))
 archive = "\n".join(
-    f'<li class="archive-row"><span class="no"></span>'
-    f'<span class="archive-title">{e(t)}</span>'
+    f'<li class="archive-row"><span class="no">{i + 6:02d}</span>'
+    f'<span class="archive-title">{e(t)}<span class="kind-inline">{e(k)}</span></span>'
     f'<span class="kind">{e(k)}</span><span class="year">{e(y)}</span></li>'
-    for y, t, k in ARCHIVE)
+    for i, (y, t, k) in enumerate(ARCHIVE))
 home = f"""
 <div class="masthead">
 {MASTHEAD_NAME}
 <div class="masthead-foot">
-<p>Websites for small organisations with complicated information — ferry
-timetables, market ledgers, tree registers, library shelves. Designer and
-front-end developer, Hobart.</p>
-<p class="masthead-clock">42.88&deg; S, 147.33&deg; E</p>
+<p>Websites for small organisations with <em>complicated information</em> —
+ferry timetables, market ledgers, tree registers, library shelves.
+Designer and front-end developer.</p>
+<p class="masthead-clock">Hobart <span data-clock>--:--:--</span></p>
 </div>
+</div>
+<div class="register-bar" data-register-bar>
+<span class="bar-current" data-bar-current>01 &mdash; Fieldnotes for Ferries</span>
+<span class="bar-clock">Hobart <span data-clock>--:--:--</span></span>
 </div>
 <ol class="entries" data-entries>
-<li class="column-head" aria-hidden="true"><span class="no">No.</span><span>Project</span><span class="kind">Kind</span><span class="year">Year</span></li>
 {entries}
 </ol>
 {PREVIEW}
-<div class="tier-head"><h2>Earlier work</h2><p>Print and signage, before the register went online. No case studies; the artefacts are in boxes.</p></div>
+<div class="tier-head"><h2>Earlier <em>work</em></h2><p>Print and signage, before the register went online. No case studies; the artefacts are in boxes.</p></div>
 <ol class="archive">{archive}</ol>
-<div class="tier-head"><h2>Colophon</h2></div>
+<div class="tier-head"><h2>The <em>colophon</em></h2></div>
 <dl class="colophon">
-<div><dt>Practice</dt><dd>{e(P['intro'])} Design and code happen together, in the
-browser, with real content from the first week. Handover is the test: you get
-the site, one content file, and a short guide, and you stop needing me.</dd></div>
-<div><dt>Availability</dt><dd>{e(P['availability'])}. One project at a time,
-for a team of two to twenty who will maintain the site after I leave.</dd></div>
-<div><dt>Contact</dt><dd><button type="button" class="copy-email" data-copy-email="{e(P['email'])}">{e(P['email'])}</button>
-<span class="colophon-note">Copies the address. Replies within two working days.</span></dd></div>
-<div><dt>Tools</dt><dd>{e(' · '.join(P['tools']))}. The list is short because
-every tool on it is one a client can pick up after me.</dd></div>
+<div class="colophon-practice"><dt>Practice</dt><dd class="practice-cols"><span>{e(P['intro'])}</span>
+<span>Design and code happen together, in the browser, with real content
+from the first week. Handover is the test: you get the site, one content
+file, and a short guide, and you stop needing me.</span></dd></div>
+<div class="colophon-avail"><dt>Availability</dt><dd>Booking one project from
+<em class="avail-when">March 2027</em>. One project at a time, for a team of
+two to twenty who will maintain the site after I leave.</dd></div>
+<div class="colophon-contact"><dt>Contact</dt><dd><button type="button" class="copy-email copy-email--poster" data-copy-email="{e(P['email'])}">{e(P['email'])}</button>
+<span class="colophon-note">Tap to copy. Replies within two working days.</span></dd></div>
+<div class="colophon-tools"><dt>Tools</dt><dd class="tools-line">{e(' · '.join(P['tools']))}</dd></div>
 </dl>
 """
 open(os.path.join(ROOT, "index.html"), "w").write(chrome(
     f"{P['name']}, {P['role']}", P["intro"], "./", "home", home, templates_html(PROJECTS, "./")))
 
 # ---- about: a register leaf ----
+TIMELINE_WHERE = ["Independent, Hobart", "Studio Fernbank", "Harbour Print Co.", "TasTAFE"]
 timeline = "\n".join(
-    f'<li class="archive-row"><span class="no"></span>'
-    f'<span class="archive-title">{e(t["what"])}</span>'
-    f'<span class="kind"></span><span class="year">{e(t["years"])}</span></li>'
-    for t in P["timeline"])
+    f'<li class="archive-row"><span class="no">{i + 1:02d}</span>'
+    f'<span class="archive-title">{e(t["what"])}<span class="kind-inline">{e(TIMELINE_WHERE[i])}</span></span>'
+    f'<span class="kind">{e(TIMELINE_WHERE[i])}</span><span class="year">{e(t["years"])}</span></li>'
+    for i, t in enumerate(P["timeline"]))
 about = f"""
-<div class="leaf-head">
-<span class="no"></span>
-<h1 class="leaf-title">About Mara Voss</h1>
+<div class="leaf-head leaf-head--plain">
+<h1 class="leaf-title">About <em class="title-noun">Mara Voss.</em></h1>
 <span class="kind">{e(P['role'])}</span>
 <span class="year">Hobart</span>
 </div>
@@ -196,13 +226,19 @@ about = f"""
 <figcaption><span>Timetable proofs and the ferry-crossing logbook</span><span>Hobart, 2026</span></figcaption>
 </figure>
 <div class="leaf-grid">
-<div class="prose">{"".join(f"<p>{e(t)}</p>" for t in P['about'])}
-<p>The list of tools is short on purpose: {e(', '.join(x.lower() for x in P['tools']))}.
-If a project needs more than that, we talk about why before adding anything.</p></div>
+<div class="prose">{"".join(f"<p>{e(t)}</p>" for t in P['about'])}</div>
+<aside class="leaf-side marginalia">
+<dl class="facts">
+<div><dt>Ferry crossings logged</dt><dd>214</dd></div>
+<div><dt>Radios repaired</dt><dd>37</dd></div>
+<div><dt>Saturday class</dt><dd>Weekly, since 2021</dd></div>
+<div><dt>Logbook</dt><dd>Paper, ruled by hand</dd></div>
+</dl>
+</aside>
 </div>
-<div class="tier-head"><h2>Timeline</h2></div>
+<div class="tier-head"><h2>The <em>timeline</em></h2></div>
 <ol class="archive">{timeline}</ol>
-<div class="tier-head"><h2>Start with the work</h2></div>
+<div class="tier-head"><h2>Start with the <em>work</em></h2></div>
 <ol class="entries">{entry_row(PROJECTS[0], 0, "./")}</ol>
 {PREVIEW}
 """
@@ -211,11 +247,14 @@ open(os.path.join(ROOT, "about.html"), "w").write(chrome(
 
 # ---- contact: a register leaf with the form in the title column ----
 contact = f"""
-<div class="leaf-head">
-<span class="no"></span>
-<h1 class="leaf-title">Contact</h1>
-<span class="kind">Write to me</span>
+<div class="leaf-head leaf-head--plain">
+<h1 class="leaf-title">Write to <em class="title-noun">me</em></h1>
+<span class="kind">One project from March 2027</span>
 <span class="year">Hobart</span>
+</div>
+<div class="contact-poster">
+<button type="button" class="copy-email copy-email--poster" data-copy-email="{e(P['email'])}">{e(P['email'])}</button>
+<span class="colophon-note">Tap to copy, or use the form below.</span>
 </div>
 <div class="leaf-grid contact-grid">
 <div class="leaf-main">
@@ -224,26 +263,26 @@ is not working is plenty to start. If your information is tangled and your
 team is small, that is the work I am set up for.</p>
 <form data-contact-form novalidate>
 <div class="field"><label for="f-name">Your name</label>
-<input id="f-name" name="name" autocomplete="name" required placeholder="Jo Fielding">
-<p class="error">Please add your name so I know who I am replying to.</p></div>
+<input id="f-name" name="name" autocomplete="name" required aria-describedby="e-name">
+<p class="error" id="e-name">Please add your name so I know who I am replying to.</p></div>
 <div class="field"><label for="f-email">Email</label>
-<input id="f-email" name="email" type="email" autocomplete="email" required placeholder="jo@example.org">
-<p class="error">That email address looks incomplete. Check for a missing @ or ending.</p></div>
+<input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email">
+<p class="error" id="e-email">That email address looks incomplete. Check for a missing @ or ending.</p></div>
 <div class="field"><label for="f-kind">Kind of project</label>
 <select id="f-kind" name="kind">
 <option>New site</option><option>Sorting an existing site</option>
 <option>Design system in miniature</option><option>Accessibility pass</option>
 <option>Not sure yet</option></select></div>
 <div class="field"><label for="f-msg">What is tangled?</label>
-<textarea id="f-msg" name="message" required placeholder="We run a small ferry service and our timetable is a PDF nobody can read on a phone."></textarea>
-<p class="error">A sentence or two about the project helps me reply usefully.</p></div>
+<textarea id="f-msg" name="message" required aria-describedby="e-msg"></textarea>
+<p class="error" id="e-msg">A sentence or two about the project helps me reply usefully.</p></div>
 <button class="send" type="submit">Send message</button>
 <p class="form-note">This is a fictional portfolio, so the form demonstrates
 validation and a success state without sending anything. On a real site it
 would post to a form endpoint, with email as the fallback.</p>
 </form>
 <div class="success" data-form-success hidden>
-<h2 tabindex="-1">Message received.</h2>
+<h2 tabindex="-1">Message <em>received.</em></h2>
 <p>Thank you. In this fictional version nothing left your browser. On the real
 site you would hear back within two working days.</p>
 </div>
@@ -270,20 +309,25 @@ for i, p in enumerate(PROJECTS):
         f'<div class="step"><span class="step-no">{i + 1:02d}.{j + 1}</span>'
         f'<div><h3>{e(s["step"])}</h3><p>{e(s["detail"])}</p></div></div>'
         for j, s in enumerate(p["process"]))
+    noun, scale, wdth, weight = TITLE_FIT[p["slug"]]
+    leaf_title = e(p["title"]).replace(noun, f'<em class="title-noun">{noun}</em>', 1)
+    plate = p["artefact"].get("plate")
+    plate_fig = (f'<figure class="plate case-plate"><img src="../{e(plate)}" '
+                 f'alt="{e(p["artefact"].get("plateAlt", ""))}" width="1200" height="525" decoding="async">'
+                 f'<figcaption><span>{e(p["kind"])}</span><span>{e(p["year"])}</span></figcaption></figure>'
+                 if plate else "")
     body = f"""
-{neighbours_html(PROJECTS, i, "../")}
 <div class="leaf-head entry-head">
 <span class="no">{i + 1:02d}</span>
-<h1 class="leaf-title" data-vt-title>{e(p['title'])}</h1>
+<h1 class="leaf-title" data-vt-title style="--fit-scale:{scale};--fit-wdth:{wdth};--fit-weight:{weight}">{leaf_title}</h1>
 <span class="kind">{e(p['kind'])}</span>
 <span class="year">{e(p['year'])}</span>
 </div>
-<div class="artefact-frame">
-{artefact_html(p, "../", full=True)}
-</div>
-<div class="leaf-grid">
+<p class="case-summary">{e(p['summary'])}</p>
+{plate_fig}
+<div class="case-stage">
+<span class="cutout-slot cutout-slot--seam" data-cutout="{p['slug']}" aria-hidden="true"></span>
 <div class="leaf-main">
-<p class="summary">{e(p['summary'])}</p>
 <h2 class="ruled-h">The problem</h2>
 <div class="prose"><p>{e(p['problem'])}</p></div>
 <h2 class="ruled-h">How it was built</h2>
@@ -291,13 +335,15 @@ for i, p in enumerate(PROJECTS):
 <h2 class="ruled-h">What changed</h2>
 <div class="prose"><p>{e(p['outcome'])}</p></div>
 </div>
-<aside class="leaf-side">
+<aside class="stage-sticky">
+<div class="artefact-frame">
+{artefact_html(p, "../", full=True)}
+</div>
 {facts([("Client", p['client']), ("Year", p['year']), ("Role", p['role']),
         ("Built with", p['stack'])] + [tuple(f) for f in p['facts']])}
 </aside>
 </div>
-<div class="tier-head"><h2>Next entry</h2></div>
-<ol class="entries">{next_entry_html(nxt, (i + 1) % len(PROJECTS), "../")}</ol>
+<ol class="entries next-entries">{entry_row(nxt, (i + 1) % len(PROJECTS), "../", href_prefix="../projects/", arrow=True)}</ol>
 {PREVIEW}
 """
     open(os.path.join(ROOT, "projects", p["slug"] + ".html"), "w").write(chrome(

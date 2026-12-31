@@ -1,6 +1,8 @@
-/* portfolio-theme-lab v2 — hydrate the working miniatures.
+/* portfolio-theme-lab v3 — hydrate the working miniatures + bespoke beats.
    One delegated listener set serves inline strips, preview clones and the
-   full case-page artefact. Exposes window.MVArtefacts.hydrate(root). */
+   full case-page artefact. Exposes MVArtefacts.hydrate(root) and
+   MVArtefacts.demonstrate(layer, slug) -> stop() for the preview plane:
+   the miniature demonstrates itself instead of showing dead controls. */
 (function () {
   "use strict";
   document.documentElement.classList.add("js");
@@ -49,16 +51,37 @@
         return +t[0] * 60 + +t[1] > nowMin;
       });
       if (start < 0) start = 0;
-      rows.forEach(function (r, i) { r.hidden = i < start || i >= start + 4; });
+      /* always 4: late evening wraps to tomorrow's first boats,
+         reordered so the window reads chronologically */
+      var order = rows.map(function (_, i) { return (start + i) % rows.length; });
+      rows.forEach(function (r, i) {
+        var pos = order.indexOf(i);
+        r.hidden = pos >= 4;
+        r.style.order = pos;
+      });
     }
     var nextEl = art.querySelector("[data-ferry-next]");
     var cd = art.querySelector("[data-ferry-countdown]");
+    /* countdown ring: the hour to the next boat, draining like a
+       harbour clock; second hand ticks inside it */
+    var ring = art.querySelector(".art-ring");
+    if (!ring && nextEl) {
+      ring = document.createElement("span");
+      ring.className = "art-ring";
+      ring.setAttribute("aria-hidden", "true");
+      nextEl.parentNode.insertBefore(ring, nextEl);
+    }
     if (next) {
       if (nextEl) nextEl.textContent = next;
       var diff = nextMin - nowMin;
       if (cd) cd.textContent = diff < 60
         ? "in " + diff + " min"
         : "in " + Math.floor(diff / 60) + "h " + String(diff % 60).padStart(2, "0") + "m";
+      if (ring) {
+        var frac = Math.max(0, Math.min(1, 1 - diff / 60));
+        ring.style.setProperty("--ring", (frac * 360).toFixed(1) + "deg");
+        ring.style.setProperty("--hand", (now.second * 6) + "deg");
+      }
     } else {
       var first = list.querySelector("[data-sailing]");
       if (nextEl && first) nextEl.textContent = first.getAttribute("data-sailing");
@@ -104,6 +127,23 @@
     due.textContent = "Renewed — due " + fmtDate(d);
     due.classList.remove("is-overdue");
     if (btn) { btn.disabled = true; btn.textContent = "Renewed"; }
+    /* the stamp: vermilion, slightly rotated, settles like ink */
+    if (!reduced.matches && !loan.querySelector(".art-stamp")) {
+      var stamp = document.createElement("span");
+      stamp.className = "art-stamp";
+      stamp.textContent = "Renewed";
+      stamp.setAttribute("aria-hidden", "true");
+      loan.appendChild(stamp);
+      stamp.animate([
+        { transform: "rotate(-9deg) scale(1.5)", opacity: 0 },
+        { transform: "rotate(-6deg) scale(.94)", opacity: 1, offset: .55 },
+        { transform: "rotate(-6.5deg) scale(1)", opacity: 1 }
+      ], { duration: 460, easing: "cubic-bezier(.25,.74,.22,.99)", fill: "both" });
+      due.animate([
+        { transform: "translateY(7px)", opacity: .2 },
+        { transform: "translateY(0)", opacity: 1 }
+      ], { duration: 420, easing: "cubic-bezier(.25,.74,.22,.99)" });
+    }
   }
 
   /* ---------- signal garden: today + on-air ---------- */
@@ -171,7 +211,15 @@
       li.lastChild.dataset.amt = amt;
       li.lastChild.textContent = money(amt);
       list.appendChild(li);
-      ledgerTotal(art2);
+      /* stamped in: slight rotation, breathing settle, never rigid */
+      if (!reduced.matches) {
+        li.animate([
+          { transform: "rotate(-1.4deg) translateY(-5px) scale(1.02)", opacity: 0 },
+          { transform: "rotate(.35deg) translateY(1px) scale(.998)", opacity: 1, offset: .6 },
+          { transform: "rotate(0) translateY(0) scale(1)", opacity: 1 }
+        ], { duration: 480, easing: "cubic-bezier(.25,.74,.22,.99)" });
+      }
+      ledgerTotal(art2, true);
       return;
     }
     var undo = ev.target.closest("[data-ledger-undo]");
@@ -207,13 +255,29 @@
       if (note) note.textContent = "All three renewed. See you in three weeks.";
     }
   });
-  function ledgerTotal(art) {
+  function ledgerTotal(art, roll) {
     var total = 0;
     art.querySelectorAll("[data-ledger-list] [data-amt]").forEach(function (el) {
       total += +el.dataset.amt;
     });
     var el = art.querySelector("[data-ledger-total]");
-    if (el) el.textContent = money(total);
+    if (!el) return;
+    var from = parseInt((el.textContent || "").replace(/[^0-9-]/g, ""), 10);
+    if (el.textContent.indexOf("−") > -1) from = -Math.abs(from || 0);
+    if (!roll || reduced.matches || isNaN(from) || from === total) {
+      el.textContent = money(total);
+      return;
+    }
+    /* odometer roll with a soft overshoot at the end */
+    var start = performance.now(), dur = 620;
+    var step = function (t) {
+      var p = Math.min(1, (t - start) / dur);
+      var eased = 1 - Math.pow(1 - p, 3) + Math.sin(p * Math.PI) * 0.04 * (1 - p);
+      el.textContent = money(Math.round(from + (total - from) * eased));
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = money(total);
+    };
+    requestAnimationFrame(step);
   }
   document.addEventListener("input", function (ev) {
     var input = ev.target.closest("[data-canopy-search]");
@@ -221,15 +285,84 @@
     var art = input.closest("[data-artefact]");
     var q = input.value.trim().toLowerCase();
     var shown = 0;
-    art.querySelectorAll("[data-street]").forEach(function (row) {
+    var rows = Array.prototype.slice.call(art.querySelectorAll("[data-street]"));
+    /* FLIP: surviving trees glide to their new register lines */
+    var before = rows.map(function (row) {
+      return row.hidden ? null : row.getBoundingClientRect().top;
+    });
+    rows.forEach(function (row) {
       var hit = !q || row.getAttribute("data-street").indexOf(q) > -1;
       row.hidden = !hit;
       if (hit) shown++;
     });
+    if (!reduced.matches) {
+      rows.forEach(function (row, i) {
+        if (row.hidden || before[i] === null) return;
+        var dy = before[i] - row.getBoundingClientRect().top;
+        if (Math.abs(dy) > 1) {
+          row.animate([
+            { transform: "translateY(" + dy + "px)" },
+            { transform: "translateY(0)" }
+          ], { duration: 440, easing: "cubic-bezier(.25,.74,.22,.99)" });
+        }
+      });
+    }
     var empty = art.querySelector("[data-canopy-empty]");
     if (empty) empty.hidden = shown > 0;
   });
 
-  window.MVArtefacts = { hydrate: hydrate };
+  /* ---------- demonstrate-mode (preview plane) ----------
+     The clone is inert, so it performs instead of displaying dead
+     controls: ferry cycles routes, ledger total counts up, shelf
+     overdue pulses once, signal on-air breathes (CSS). */
+  function demonstrate(layer, slug) {
+    var art = layer.querySelector("[data-artefact]");
+    if (!art) return null;
+    var timers = [];
+    if (slug === "ferry-fieldnotes") {
+      var tabs = art.querySelectorAll("[data-ferry-tab]");
+      var idx = 0;
+      timers.push(setInterval(function () {
+        idx = (idx + 1) % tabs.length;
+        tabs.forEach(function (b, i) {
+          b.setAttribute("aria-pressed", String(i === idx));
+        });
+        art.querySelectorAll("[data-ferry-list]").forEach(function (l) {
+          l.hidden = l.getAttribute("data-ferry-list") !== String(idx);
+        });
+        ferryTick(art);
+      }, 2400));
+    } else if (slug === "ledger-and-lark") {
+      var el = art.querySelector("[data-ledger-total]");
+      if (el) {
+        var target = el.textContent;
+        el.textContent = money(0);
+        timers.push(setTimeout(function () { ledgerTotal(art, true); }, 260));
+        timers.push(setTimeout(function () { el.textContent = target; }, 1400));
+      }
+    } else if (slug === "night-shelf") {
+      art.querySelectorAll(".art-due.is-overdue").forEach(function (due) {
+        due.animate([
+          { transform: "scale(1)" },
+          { transform: "scale(1.14)", offset: .4 },
+          { transform: "scale(1)" }
+        ], { duration: 700, delay: 350, easing: "cubic-bezier(.25,.74,.22,.99)" });
+      });
+    } else if (slug === "canopy-register") {
+      var rows = art.querySelectorAll("[data-street]");
+      rows.forEach(function (row, i) {
+        row.animate([
+          { opacity: 0, transform: "translateY(9px)" },
+          { opacity: 1, transform: "translateY(0)" }
+        ], { duration: 460, delay: 120 + i * 70,
+             easing: "cubic-bezier(.25,.74,.22,.99)", fill: "backwards" });
+      });
+    }
+    return function () { timers.forEach(function (t) {
+      clearInterval(t); clearTimeout(t);
+    }); };
+  }
+
+  window.MVArtefacts = { hydrate: hydrate, demonstrate: demonstrate };
   hydrate(document);
 })();

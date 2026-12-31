@@ -215,3 +215,277 @@ html:not(.js) .entry-artefact { display: block; margin: 4px 0 18px; }
     animation: none !important;
   }
 }
+
+/* ================================================================
+   V3 — builder B: living register. Masthead engine states, fixed
+   preview composition + spring plane, cut-outs on seams, artefact
+   beats, press physics, plate parallax. Layered after style.css
+   (builder C layout) and the v2 artefact rules above.
+   ================================================================ */
+
+/* the ferry S1: .art-row{display:flex} overrode [hidden], so the
+   4-sailing window never applied in clones. Hidden means hidden. */
+.artefact [hidden], .preview [hidden] { display: none !important; }
+
+/* ---------- masthead engine ---------- */
+.masthead-live .name-letter { transition: none; will-change: font-variation-settings; }
+@media (prefers-reduced-motion: no-preference) {
+  /* vermilion stop drops last with a breathing spring settle */
+  .masthead-name .name-stop {
+    animation: name-stop-spring .7s cubic-bezier(.25,.74,.22,.99) .52s backwards;
+  }
+  @keyframes name-stop-spring {
+    0% { opacity: 0; transform: translateY(-.3em) scale(1.18); }
+    55% { opacity: 1; transform: translateY(.015em) scale(.96); }
+    78% { transform: translateY(-.006em) scale(1.03); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  /* clock colon: one vermilion blink per second, clerical */
+  [data-clock] .clock-colon { animation: colon-blink 1s steps(1) infinite; }
+  @keyframes colon-blink { 50% { opacity: .25; } }
+}
+
+/* ---------- cut-outs resting on seams ---------- */
+.cutout-slot {
+  --cut-x: 0px; --cut-y: 0px;
+  transform: translate(var(--cut-x), var(--cut-y));
+}
+.entry .cutout-slot {
+  top: auto; bottom: -4px; translate: none;
+  width: 158px; height: 118px;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.entry[data-entry="ferry-fieldnotes"] .cutout-slot { width: 196px; height: 92px; }
+.entry[data-entry="canopy-register"] .cutout-slot { width: 176px; height: 126px; }
+.entry[data-entry="night-shelf"] .cutout-slot { width: 104px; height: 128px; }
+.entry[data-entry="signal-garden"] .cutout-slot { width: 122px; height: 122px; }
+.cutout-slot img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.cutout-slot--seam {
+  display: flex; align-items: flex-end;
+  width: 188px; height: 132px;
+}
+.cutout-slot--seam[data-cutout="night-shelf"] { width: 112px; height: 140px; }
+.cutout-slot--seam[data-cutout="ferry-fieldnotes"] { width: 220px; height: 104px; }
+.plate { position: relative; }
+.cutout-slot--about {
+  position: absolute; right: 22px; bottom: 34px; z-index: 2;
+  width: 210px; height: 150px; pointer-events: none;
+  display: flex; align-items: flex-end;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cutout-wait img { opacity: 0; transform: translateY(-14px) rotate(-1deg); }
+  .cutout-settled img {
+    animation: cutout-settle .85s cubic-bezier(.25,.74,.22,.99) both;
+  }
+  @keyframes cutout-settle {
+    0% { opacity: 0; transform: translateY(-16px) rotate(-1.2deg); }
+    55% { opacity: 1; transform: translateY(2px) rotate(.4deg); }
+    78% { transform: translateY(-1px) rotate(-.15deg); }
+    100% { opacity: 1; transform: translateY(0) rotate(0); }
+  }
+}
+@media (max-width: 860px) {
+  /* mobile: small, top-right of the entry head, clear of the title
+     column; the inline artefact below carries the plate imagery */
+  .entry .cutout-slot {
+    top: 14px; bottom: auto; right: 0;
+    width: 92px; height: 72px;
+  }
+  .entry[data-entry="ferry-fieldnotes"] .cutout-slot { width: 118px; height: 56px; }
+  .entry[data-entry="night-shelf"] .cutout-slot { width: 58px; height: 76px; }
+  .cutout-slot--seam { width: 138px; height: 100px; }
+  .cutout-slot--about { width: 138px; height: 104px; right: 10px; bottom: 44px; }
+}
+
+/* ---------- preview plane: one fixed plate, composed inside ---------- */
+.preview {
+  width: 360px; height: 460px;
+  max-height: none;
+  overflow: visible;
+  transition: opacity .24s var(--house), visibility 0s linear .24s;
+}
+.preview.on { transition: opacity .24s var(--house); }
+.preview-layer {
+  position: absolute; inset: 0;
+  will-change: clip-path;
+}
+.preview .artefact {
+  height: 460px;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 54px rgb(22 25 27 / .20), 0 3px 10px rgb(22 25 27 / .12);
+}
+.preview .art-plate { flex: none; overflow: hidden; }
+.preview .art-plate img {
+  height: 118px; width: 100%; object-fit: cover;
+  transform: translate(var(--plate-x, 0), var(--plate-y, 0)) scale(1.07);
+}
+.preview .art-head { flex: none; padding: 11px 16px; }
+.preview .art-list { flex: 1; display: flex; flex-direction: column; }
+.preview .art-row { padding: 8px 16px; }
+.preview .art-foot, .preview .art-btns, .preview .art-tabs { flex: none; }
+/* ferry window: next boat poster numeral + 4 sailings */
+.preview [data-artefact="ferry"] .art-next { padding: 8px 16px 0; }
+.preview [data-artefact="ferry"] .art-next strong { font-size: 42px; }
+.preview [data-artefact="ferry"] .art-tabs { padding: 8px 16px 10px; }
+.preview [data-artefact="ferry"] .art-row { flex: 1; align-items: center; }
+/* ledger: total + entries + keypad, composed to the plate */
+.preview [data-artefact="ledger"] .art-row { flex: 1; align-items: center; }
+.preview [data-artefact="ledger"] .art-btn { padding: 9px 12px; }
+/* canopy: search + 4 trees */
+.preview [data-canopy-list] .art-row:nth-child(n+5) { display: none !important; }
+.preview [data-artefact="canopy"] .art-row { flex: 1; align-items: center; }
+/* shelf: 3 loans breathing to fill */
+.preview [data-artefact="shelf"] .art-loan { flex: 1; align-content: center; }
+/* signal: today only, programmes as register rows */
+.preview [data-artefact="signal"] .art-week { flex: 1; display: flex; }
+.preview [data-artefact="signal"] .art-day.is-today,
+.preview [data-artefact="signal"] .art-week:not(:has(.is-today)) .art-day:first-child {
+  display: flex; flex-direction: column; flex: 1;
+}
+.preview [data-artefact="signal"] .art-day .art-list { flex: 1; }
+.preview [data-artefact="signal"] .art-prog {
+  flex: 1; align-items: center; padding: 8px 16px; font-size: 14px;
+}
+/* sibling dimming while the plane is up (colour, hairlines stay) */
+.entries.has-preview > .entry:not(.is-preview-active)
+  :is(.title, .no, .kind, .year, .kind-inline) {
+  color: var(--dim, rgb(22 25 27 / .36));
+}
+.entries.has-preview > .entry:not(.is-preview-active) .cutout-slot {
+  opacity: .45;
+}
+.cutout-slot { transition: opacity .3s var(--house); }
+.entry.is-preview-active .no { color: var(--signal); }
+@media (hover: none), (max-width: 860px) { .preview { display: none; } }
+
+/* ---------- artefact beats ---------- */
+/* ferry countdown ring + second hand */
+.art-ring {
+  --ring: 0deg; --hand: 0deg;
+  position: relative; flex: none;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: conic-gradient(var(--art) var(--ring), rgb(22 25 27 / .14) 0);
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%);
+          mask: radial-gradient(circle, transparent 58%, #000 60%);
+}
+.art-ring::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 2px; height: 42%;
+  background: var(--signal);
+  transform-origin: 50% 0;
+  transform: translateX(-50%) rotate(calc(var(--hand) + 180deg));
+}
+.artefact.is-full .art-ring { width: 46px; height: 46px; }
+/* shelf renew stamp */
+.art-loan { position: relative; }
+.art-stamp {
+  position: absolute; right: 86px; top: 50%;
+  translate: 0 -50%;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px; font-weight: 500; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--signal);
+  border: 2px solid var(--signal); padding: 2px 7px;
+  pointer-events: none;
+}
+/* signal on-air breathing */
+.art-prog.is-now { position: relative; }
+.art-prog.is-now::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--signal);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art-prog.is-now { animation: onair-breathe 3.2s ease-in-out infinite; }
+  @keyframes onair-breathe {
+    0%, 100% { background: rgb(198 61 20 / .05); }
+    50% { background: rgb(198 61 20 / .13); }
+  }
+  [data-artefact="signal"] .art-live::before {
+    content: ""; display: inline-block;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--signal); margin-right: 7px;
+    animation: onair-dot 1.6s ease-in-out infinite;
+  }
+  @keyframes onair-dot { 50% { opacity: .3; transform: scale(.8); } }
+}
+/* press physics on every artefact control */
+.art-tab, .art-btn, .art-renew, .art-link {
+  transition: transform .13s var(--house), background-color .16s var(--house),
+              color .16s var(--house);
+}
+.art-tab:active, .art-btn:active, .art-renew:active, .art-link:active {
+  transform: scale(.965);
+}
+.art-tab { min-height: 36px; }
+.art-renew { min-height: 38px; }
+
+/* ---------- plate inner parallax (scroll-driven, compositor) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .plate img, .case-plate img {
+      animation: plate-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    @keyframes plate-drift {
+      from { transform: translateY(-14px) scale(1.06); }
+      to { transform: translateY(14px) scale(1.06); }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview { transition: none; }
+  [data-clock] .clock-colon { animation: none; }
+}
+/* justified logotype: stop's right edge flush with the right margin */
+.masthead-name { padding-right: 0; }
+/* cut-outs live in the empty measure between title and kind column,
+   resting on the row rule — never over type (kind text included) */
+@media (min-width: 861px) {
+  .entry .cutout-slot { right: 478px; }
+  .entry[data-entry="canopy-register"] .cutout-slot { height: 104px; }
+  .entry[data-entry="night-shelf"] .cutout-slot { right: 492px; }
+  .entry[data-entry="signal-garden"] .cutout-slot { right: 488px; }
+}
+@media (min-width: 861px) and (max-width: 1150px) {
+  .entry .cutout-slot { right: 372px; width: 126px; height: 96px; }
+  .entry[data-entry="ferry-fieldnotes"] .cutout-slot { width: 158px; height: 76px; }
+  .entry[data-entry="night-shelf"] .cutout-slot { right: 386px; width: 84px; height: 104px; }
+  .entry[data-entry="signal-garden"] .cutout-slot { right: 382px; width: 98px; height: 98px; }
+}
+/* words never wrap mid-measure: justification scales, never breaks */
+.masthead-name .name-word { white-space: nowrap; }
+/* stamp sits low in the loan row, clear of the due date */
+.art-stamp { right: 108px; top: auto; bottom: 5px; translate: none; }
+/* about ruler rests on the plate seam, half off the photograph */
+.cutout-slot--about { right: 150px; bottom: -36px; width: 176px; height: 124px; }
+@media (min-width: 861px) {
+  /* optical flush: M's side bearing sits 6px left of the title column */
+  .masthead-name { padding-left: calc(var(--col-no) + 30px); }
+}
+@media (max-width: 860px) {
+  /* long titles crowd the head: jar/branch/mic sit this one out on
+     mobile (their plates carry the imagery inline below) */
+  .entry[data-entry="ledger-and-lark"] .cutout-slot,
+  .entry[data-entry="canopy-register"] .cutout-slot,
+  .entry[data-entry="signal-garden"] .cutout-slot { display: none; }
+  .cutout-slot--about { right: 24px; bottom: -28px; width: 132px; height: 96px; }
+  /* ferry tabs: one row at 390, no orphan third tab */
+  .artefact:not(.is-full) .art-tabs { flex-wrap: nowrap; }
+  .artefact:not(.is-full) .art-tab {
+    flex: 1; white-space: nowrap; font-size: 12px; padding: 7px 4px;
+    text-align: center;
+  }
+}
+/* ferry window order (wrap to tomorrow) applies inline too */
+.artefact:not(.is-full) [data-ferry-list] { display: flex; flex-direction: column; }
+.artefact:not(.is-full) [data-ferry-list][hidden] { display: none !important; }
+/* seam cut-outs sit mostly above the stage, on the plate edge,
+   never over the prose heading below */
+.cutout-slot--about { top: auto; }
+.cutout-slot--seam { top: -98px; height: 112px; }
+.cutout-slot--seam[data-cutout="night-shelf"] { height: 122px; }
+.cutout-slot--seam[data-cutout="ferry-fieldnotes"] { height: 92px; }
+@media (max-width: 860px) {
+  .cutout-slot--seam { top: -72px; height: 88px; }
+}

@@ -92,7 +92,7 @@ def _ledger(a, base, full):
     btns = "".join(f'<button type="button" class="art-btn" data-ledger-add="{e(k)}" '
                    f'data-amt="{v}">{e(k)}<span>{_money(v)}</span></button>'
                    for k, v in a["buttons"])
-    return ((_plate(a, base) if full else "")
+    return (_plate(a, base)
             + _head(a, f'<span data-ledger-total>{_money(total)}</span> in the tin')
             + f'<ol class="art-list" data-ledger-list>{rows}</ol>'
             + f'<div class="art-btns">{btns}</div>'
@@ -124,7 +124,7 @@ def _shelf(a, base, full):
         f'<span class="art-due" data-due-offset="{d}">Due soon</span>'
         f'<button type="button" class="art-btn art-renew" data-renew>Renew</button></li>'
         for t, s, d in a["loans"])
-    return ((_plate(a, base) if full else "")
+    return (_plate(a, base)
             + _head(a, '<span data-shelf-count>3 loans</span>')
             + f'<ol class="art-list" data-shelf-list>{rows}</ol>'
             + '<div class="art-foot"><button type="button" class="art-link" data-renew-all>'
@@ -138,7 +138,7 @@ def _signal(a, base, full):
                        f'<span>{e(name)}</span></li>' for t, name in progs)
         days.append(f'<section class="art-day" data-day="{i}"><h3>{e(day)}</h3>'
                     f'<ol class="art-list">{rows}</ol></section>')
-    return ((_plate(a, base) if full else "")
+    return (_plate(a, base)
             + _head(a, '<span data-signal-now>On air now</span>')
             + f'<div class="art-week">{"".join(days)}</div>')
 
@@ -169,7 +169,7 @@ def next_entry_html(project, index, base="../"):
     """Next.N chain row for case pages — same entry contract as home."""
     return (f'<li class="entry entry-next"><a data-entry data-slug="{e(project["slug"])}" '
             f'href="{base}projects/{e(project["slug"])}.html">'
-            f'<span class="no">Next.{index + 1}</span>'
+            f'<span class="no">{index + 1:02d}</span>'
             f'<span class="entry-title" data-entry-title>{e(project["title"])}</span>'
             f'<span class="kind">{e(project["kind"])}</span>'
             f'<span class="year">{project["year"]}</span>'

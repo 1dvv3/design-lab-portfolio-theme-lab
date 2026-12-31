@@ -18,6 +18,13 @@
         entries.forEach(function (entry) {
           entry.classList.toggle("is-current", entry === record.target);
         });
+        var bar = document.querySelector("[data-bar-current]");
+        var link = record.target.querySelector(".entry-link");
+        if (bar && link) {
+          var no = link.querySelector(".no");
+          var title = link.querySelector("[data-entry-title]");
+          if (no && title) bar.textContent = no.textContent + " \u2014 " + title.textContent;
+        }
       });
     }, { rootMargin: "-45% 0px -45% 0px" });
     entries.forEach(function (entry) { io.observe(entry); });
@@ -30,8 +37,11 @@
     btn.addEventListener("click", function () {
       var done = function () {
         btn.textContent = "Copied";
+        btn.classList.add("is-copied");
         clearTimeout(timer);
-        timer = setTimeout(function () { btn.textContent = label; }, 1600);
+        timer = setTimeout(function () {
+          btn.textContent = label; btn.classList.remove("is-copied");
+        }, 1600);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(btn.getAttribute("data-copy-email")).then(done, done);
@@ -66,6 +76,35 @@
       });
     });
   }
+
+  /* ---- live Hobart clock: masthead foot, register bar, footer ---- */
+  var clocks = document.querySelectorAll("[data-clock]");
+  if (clocks.length) {
+    var fmt = null;
+    try {
+      fmt = new Intl.DateTimeFormat("en-AU", {
+        timeZone: "Australia/Hobart", hour12: false,
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+    } catch (err) { fmt = null; }
+    var tick = function () {
+      var t = fmt ? fmt.format(new Date()) : new Date().toTimeString().slice(0, 8);
+      var html = t.replace(/:/g, '<span class="clock-colon">:</span>');
+      clocks.forEach(function (c) { c.innerHTML = html; });
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  /* register bar appears once the masthead has scrolled away */
+  var bar = document.querySelector("[data-register-bar]");
+  var foot = document.querySelector(".masthead-foot");
+  if (bar && foot && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (records) {
+      bar.classList.toggle("is-on", !records[0].isIntersecting &&
+        records[0].boundingClientRect.top < 0);
+    }, { rootMargin: "-60px 0px 0px 0px" }).observe(foot);
+  } else if (bar) { bar.classList.add("is-on"); }
 
   var year = document.querySelector("[data-year]");
   if (year) year.textContent = new Date().getFullYear();
